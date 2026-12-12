@@ -1,0 +1,4 @@
+# Normalise text files to LF; keep the given input files byte-for-byte as supplied.
+* text=auto eol=lf
+input/** binary
+*.png binary

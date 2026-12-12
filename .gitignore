@@ -1,0 +1,14 @@
+# Dependencies and virtualenvs
+node_modules/
+.venv/
+
+# Build output
+dist/
+
+# Local SQLite data (recreated by `npm run seed`)
+backend/data/*.db
+backend/data/*.db-journal
+
+# Python caches
+__pycache__/
+.pytest_cache/
