@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { CheckCircle2, Footprints, Info } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Footprints, Info } from "lucide-react";
 import { api } from "@/api";
 import { useApi } from "@/lib/useApi";
 import { PatientHeader } from "@/components/PatientHeader";
@@ -17,6 +17,7 @@ export default function ClinicianView() {
   const form = useApi(() => api.getForm(patientId), [patientId]);
   const flags = useApi(() => api.getFlags(patientId), [patientId]);
   const insole = useApi(() => api.getInsole(patientId), [patientId]);
+  const profile = useApi(() => api.getProfile(patientId), [patientId]);
   const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? "");
 
   const error = form.error ?? flags.error ?? insole.error;
@@ -42,7 +43,10 @@ export default function ClinicianView() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PatientHeader rec={form.data} />
+      <Link to="/patients" className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-primary underline-offset-4 hover:underline">
+        <ArrowLeft className="size-4" aria-hidden />All patients
+      </Link>
+      <PatientHeader rec={form.data} profile={profile.data} />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <div className="flex min-w-0 flex-col gap-6">

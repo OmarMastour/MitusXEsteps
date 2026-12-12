@@ -22,6 +22,12 @@ CREATE TABLE IF NOT EXISTS patients (
     insole_csv  TEXT,
     created_at  TEXT NOT NULL
 );
+-- Non-clinical profile shown on the roster (story, habits, goals). `synthetic` = 1 for demo personas.
+CREATE TABLE IF NOT EXISTS profiles (
+    patient_id  TEXT PRIMARY KEY REFERENCES patients(id),
+    profile     TEXT NOT NULL,
+    synthetic   INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS forms (
     patient_id  TEXT PRIMARY KEY REFERENCES patients(id),
     form        TEXT NOT NULL,
@@ -96,6 +102,33 @@ def create_patient(pid: str, full_name: str, insole_csv: Optional[str] = None) -
             "INSERT INTO patients (id, full_name, insole_csv, created_at) VALUES (?, ?, ?, ?)",
             (pid, full_name, insole_csv, now_iso()),
         )
+
+
+def upsert_patient(pid: str, full_name: str, insole_csv: Optional[str] = None) -> None:
+    """Seed helper: create the patient, or refresh its name and insole path."""
+    with connect() as con:
+        con.execute(
+            """INSERT INTO patients (id, full_name, insole_csv, created_at) VALUES (?, ?, ?, ?)
+               ON CONFLICT(id) DO UPDATE SET full_name = excluded.full_name, insole_csv = excluded.insole_csv""",
+            (pid, full_name, insole_csv, now_iso()),
+        )
+
+
+# ---------- profiles (non-clinical) ----------
+
+def put_profile(pid: str, profile: dict, synthetic: bool) -> None:
+    with connect() as con:
+        con.execute(
+            """INSERT INTO profiles (patient_id, profile, synthetic) VALUES (?, ?, ?)
+               ON CONFLICT(patient_id) DO UPDATE SET profile = excluded.profile, synthetic = excluded.synthetic""",
+            (pid, json.dumps(profile), int(synthetic)),
+        )
+
+
+def get_profile(pid: str) -> Optional[dict]:
+    with connect() as con:
+        r = con.execute("SELECT * FROM profiles WHERE patient_id = ?", (pid,)).fetchone()
+    return None if not r else {"profile": json.loads(r["profile"]), "synthetic": bool(r["synthetic"])}
 
 
 # ---------- forms ----------

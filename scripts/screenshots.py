@@ -20,6 +20,41 @@ from playwright.sync_api import sync_playwright
 from harness import ROOT, app_servers
 
 OUT = ROOT / "docs" / "screenshots"
+ROSTER_ORDER = ["ZFC-0569", "ZFC-0417", "ZFC-0548", "ZFC-0552", "ZFC-0521", "ZFC-0533"]
+EXPECTED = {  # flags each persona's clinician view must show (badge text), from backend/personas.py
+    "ZFC-0521": [], "ZFC-0533": [], "ZFC-0548": ["Review"], "ZFC-0552": ["Not enough data"],
+    "ZFC-0569": ["Strong", "Strong", "Review"],
+}
+
+
+def check_roster(browser, watch, base: str) -> None:
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900}, device_scale_factor=1)
+    page = ctx.new_page()
+    watch(page, "roster")
+    page.goto(f"{base}/")  # the landing page is the roster
+    page.locator("[data-patient]").nth(5).wait_for()
+    order = page.locator("[data-patient]").evaluate_all("els => els.map(e => e.dataset.patient)")
+    assert order == ROSTER_ORDER, f"roster order {order}"
+    assert page.get_by_text("Synthetic persona – fictional data", exact=True).count() >= 5
+    page.screenshot(path=OUT / "roster.png", full_page=True)
+    # Profile drawer: opens as a dialog, Esc closes it and focus returns to the button.
+    page.get_by_role("button", name="Profile of Ingrid Halvorsen").click()
+    dialog = page.get_by_role("dialog", name="Ingrid Halvorsen")
+    dialog.get_by_text("Goals, in their words").wait_for()
+    page.wait_for_timeout(400)
+    page.screenshot(path=OUT / "roster-profile.png")
+    page.keyboard.press("Escape")
+    dialog.wait_for(state="hidden")
+    assert page.evaluate("document.activeElement.textContent").startswith("Profile"), "focus did not return"
+    # Each persona's clinician view shows exactly its expected flags.
+    for pid, levels in EXPECTED.items():
+        page.goto(f"{base}/clinician/{pid}")
+        page.get_by_role("heading", name="Suggested for dietitian review").wait_for()
+        page.get_by_text("Synthetic persona – fictional data").first.wait_for()
+        got = page.locator("article [data-level]").evaluate_all("els => els.map(e => e.textContent.trim())")
+        assert sorted(got) == sorted(levels), f"{pid}: flags {got}, expected {levels}"
+    print("Roster, profile drawer and persona views OK.")
+    ctx.close()
 
 
 def run_checks(base: str) -> list[str]:
@@ -33,6 +68,7 @@ def run_checks(base: str) -> list[str]:
     OUT.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         browser = p.chromium.launch()
+        check_roster(browser, watch, base)
         for width, tag in [(820, "tablet"), (1366, "desktop")]:  # the decision test runs last
             ctx = browser.new_context(viewport={"width": width, "height": 900}, device_scale_factor=1)
             page = ctx.new_page()

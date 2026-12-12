@@ -2,20 +2,16 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { AlertOctagon, AlertTriangle, Check, CircleHelp, FileText, Footprints, X } from "lucide-react";
+import { Check, CircleHelp, FileText, Footprints, X } from "lucide-react";
 import { api } from "@/api";
 import type { RuleResult } from "@/types";
 import { cn, fmtDateTime } from "@/lib/utils";
+import { LEVEL } from "@/lib/levels";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-const LEVEL = {
-  strong: { label: "Strong", icon: AlertOctagon, badge: "strong", bar: "border-l-strong" },
-  review: { label: "Review", icon: AlertTriangle, badge: "review", bar: "border-l-review" },
-  insufficient_data: { label: "Not enough data", icon: CircleHelp, badge: "muted", bar: "border-l-input" },
-} as const;
 
 const decisionSchema = z.object({
   note: z.string().trim().min(3, "A short note is required (at least 3 characters)"),
@@ -120,7 +116,7 @@ export function FlagCard({ result, defaultName, onDecided }: {
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant={lv.badge}><Icon aria-hidden />{lv.label}</Badge>
+              <Badge variant={lv.badge} data-level={flag.level}><Icon aria-hidden />{lv.label}</Badge>
               <Badge variant="outline"><SourceIcon aria-hidden />Source: {flag.source}</Badge>
             </div>
             <h3 id={`${idp}-title`} className="mt-2 text-base font-semibold">

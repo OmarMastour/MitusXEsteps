@@ -1,11 +1,13 @@
 """Load Hedi Mansour's paper-form answers and his DNA wellness report into the DB.
 
 Values are transcribed from input/Hedi_nutrition_form.png and input/hedi_genetic_form.png.
-Nothing is added that is not on those documents. Idempotent: running it again resets the demo (Hedi's form, section 5, decisions, DNA report).
+Nothing is added to Hedi's record that is not on those documents.
+Also seeds the 5 SYNTHETIC personas from personas.py (fictional, labelled as such). Idempotent: running it again resets the demo (Hedi's form, section 5, decisions, DNA report).
 """
 from __future__ import annotations
 
 import db
+import personas
 from models import IntakeForm
 
 PATIENT_ID = "ZFC-0417"
@@ -63,17 +65,45 @@ HEDI_DNA = {
 }
 
 
+# Roster profile. Only facts from the inputs: the paper form, and the exercise brief for his sex.
+# Background, goals and worries are not in the inputs, so they stay empty ("Not recorded").
+HEDI_PROFILE = {
+    "sex": "M",
+    "sex_source": "From the exercise brief; sex is not on the paper form.",
+    "background": None,
+    "living": "Lives with his daughter.",
+    "story": "Lost 6 kg in six months, dentures hurt, fell at home on 1 October and walks less since.",
+    "habits": ["2 meals a day", "Yogurt once a day", "3 glasses of water a day", "Rarely goes out"],
+    "mobility": "Walks less since the fall in October.",
+    "medicines": ["For blood pressure"],
+    "goals": None,
+    "worries": None,
+}
+
+EMPTY_SECTION_5 = {"notes": None, "dietitian_name": None, "signed_off": False, "signed_off_at": None}
+
+
+def _seed_patient(pid: str, form_data: dict, insole_csv: str, profile: dict, synthetic: bool) -> None:
+    form = IntakeForm.model_validate(form_data)  # validates ranges and dates
+    db.upsert_patient(pid, form.patient.full_name or pid, insole_csv=insole_csv)
+    db.save_form(pid, form.model_dump(mode="json"), dict(EMPTY_SECTION_5))
+    db.reset_demo_decisions(pid)
+    db.put_profile(pid, profile, synthetic=synthetic)
+
+
 def seed() -> None:
     db.init_db()
-    if not db.get_patient(PATIENT_ID):
-        db.create_patient(PATIENT_ID, "Hedi Mansour", insole_csv="input/hedi_daily_steps.csv")
-    form = IntakeForm.model_validate(HEDI_FORM)  # validates ranges and dates
-    db.save_form(PATIENT_ID, form.model_dump(mode="json"), {"notes": None, "dietitian_name": None,
-                                                             "signed_off": False, "signed_off_at": None})
-    db.reset_demo_decisions(PATIENT_ID)
+    _seed_patient(PATIENT_ID, HEDI_FORM, "input/hedi_daily_steps.csv", HEDI_PROFILE, synthetic=False)
     # Consent to share is not stated anywhere in the inputs, so it is stored as unknown (NULL).
     db.put_dna(PATIENT_ID, HEDI_DNA, consent=None)
-    print(f"Seeded {PATIENT_ID} into {db.DB_PATH}")
+
+    # Synthetic personas (fictional, labelled). Their CSVs live in data/synthetic/, never in input/.
+    if not all((personas.SYNTHETIC_DIR.parent.parent / personas.csv_relpath(p["id"])).exists()
+               for p in personas.PERSONAS):
+        personas.write_all()
+    for p in personas.PERSONAS:
+        _seed_patient(p["id"], p["form"], personas.csv_relpath(p["id"]), p["profile"], synthetic=True)
+    print(f"Seeded {PATIENT_ID} and {len(personas.PERSONAS)} synthetic personas into {db.DB_PATH}")
 
 
 if __name__ == "__main__":

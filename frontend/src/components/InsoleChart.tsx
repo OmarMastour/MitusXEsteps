@@ -75,6 +75,8 @@ export function InsoleChart({ data, visitDate }: { data: InsoleResponse; visitDa
     return <p className="rounded-md bg-muted p-4 text-sm">No insole data for this patient.</p>;
   }
   const { baseline: b, window: w } = summary;
+  // Same condition as rule R3: a baseline only counts if it ends before the visit week starts.
+  const baselineOk = !!(b.end && w.start && b.end < w.start);
   const falls = summary.events.filter((e) => /fall/i.test(e.event));
   const gaitCut = data.thresholds?.gait_speed_m_s ?? 0.8;
   const personalLine = data.thresholds?.gait_personal_line_m_s ?? null;
@@ -106,13 +108,18 @@ export function InsoleChart({ data, visitDate }: { data: InsoleResponse; visitDa
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tile label="Baseline" value={`${b.median_steps?.toLocaleString("en-GB") ?? "—"} steps`}
-          sub={`${b.median_gait_m_s ?? "—"} m/s · ${fmtDate(b.start, true)}–${fmtDate(b.end, true)}, ${b.valid_days} valid days`} />
+        {baselineOk ? (
+          <Tile label="Baseline" value={`${b.median_steps?.toLocaleString("en-GB") ?? "—"} steps`}
+            sub={`${b.median_gait_m_s ?? "—"} m/s · ${fmtDate(b.start, true)}–${fmtDate(b.end, true)}, ${b.valid_days} valid days`} />
+        ) : (
+          <Tile label="Baseline" value="Not available"
+            sub={`Too few days worn ≥ 8 h before the visit week (${b.valid_days} valid days in all)`} />
+        )}
         <Tile label="7 days to visit" value={`${fmtNum(w.median_steps)} steps`}
           sub={`${w.median_gait_m_s ?? "—"} m/s · ${fmtDate(w.start, true)}–${fmtDate(w.end, true)}, ${w.valid_days} valid days`} />
         <Tile label="Change vs baseline"
-          value={summary.gait_change_m_s == null ? "—" : `${summary.gait_change_m_s > 0 ? "+" : "−"}${Math.abs(summary.gait_change_m_s)} m/s`}
-          sub={`gait speed · steps ${fmtPct(summary.steps_change_pct)} (medians)`} />
+          value={!baselineOk || summary.gait_change_m_s == null ? "—" : `${summary.gait_change_m_s > 0 ? "+" : "−"}${Math.abs(summary.gait_change_m_s)} m/s`}
+          sub={baselineOk ? `gait speed · steps ${fmtPct(summary.steps_change_pct)} (medians)` : "no baseline to compare with"} />
         <Tile label="Missing data" value={`${summary.not_worn_days.length + summary.short_wear_days.length} days`}
           sub={`${summary.not_worn_days.length} not worn · ${summary.short_wear_days.length} short wear (<8 h)`} />
       </div>

@@ -1,5 +1,5 @@
 // Cross-platform helper for the Python backend (Windows uses .venv/Scripts, others .venv/bin).
-// Usage: node scripts/py.mjs setup | seed | api | test | setup-browser | check-browser
+// Usage: node scripts/py.mjs setup | personas | seed | api | test | setup-browser | check-browser
 // MITUS_PYTHON=<path> picks the interpreter used to create the venv (default: python / python3).
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -22,7 +22,10 @@ if (task === "setup") {
     run(sys, ["-m", "venv", ".venv"]);
   }
   run(py, ["-m", "pip", "install", "-q", "-r", "requirements.txt"]);
+  run(py, [join("..", "scripts", "generate_personas.py")]);
   run(py, ["seed.py"]);
+} else if (task === "personas") {
+  run(py, [join("..", "scripts", "generate_personas.py")]);
 } else if (task === "seed") {
   run(py, ["seed.py"]);
 } else if (task === "api") {
@@ -35,6 +38,6 @@ if (task === "setup") {
 } else if (task === "test") {
   run(py, ["-m", "pytest", "-q", ...process.argv.slice(3)]);
 } else {
-  console.error("usage: node scripts/py.mjs setup|seed|api|test|setup-browser|check-browser");
+  console.error("usage: node scripts/py.mjs setup|personas|seed|api|test|setup-browser|check-browser");
   process.exit(2);
 }

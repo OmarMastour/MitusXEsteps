@@ -4,6 +4,7 @@ import { NavLink, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
 // One chunk per page: the charting library only loads on the clinician view.
+const Roster = lazy(() => import("@/pages/Roster"));
 const IntakeForm = lazy(() => import("@/pages/IntakeForm"));
 const ClinicianView = lazy(() => import("@/pages/ClinicianView"));
 const SimulationHedi = lazy(() => import("@/pages/SimulationHedi"));
@@ -23,8 +24,8 @@ function Layout() {
             <span className="font-semibold">Zero Family Clinic <span className="font-normal text-muted-foreground">· Nutrition</span></span>
           </div>
           <nav aria-label="Main" className="flex gap-1">
+            <NavLink to="/patients" className={link}>Patients</NavLink>
             <NavLink to="/intake" className={link}>Patient form</NavLink>
-            <NavLink to="/clinician/ZFC-0417" className={link}>Clinician view</NavLink>
             <NavLink to="/simulation/hedi" className={link}>Patient journey simulation</NavLink>
           </nav>
         </div>
@@ -47,10 +48,11 @@ export default function App() {
     <MotionConfig reducedMotion="user">
     <Routes>
       <Route element={<Layout />}>
+        <Route path="/patients" element={<Roster />} />
         <Route path="/intake" element={<IntakeForm />} />
         <Route path="/clinician/:patientId" element={<ClinicianView />} />
         <Route path="/simulation/hedi" element={<SimulationHedi />} />
-        <Route path="*" element={<Navigate to="/clinician/ZFC-0417" replace />} />
+        <Route path="*" element={<Navigate to="/patients" replace />} />
       </Route>
     </Routes>
     </MotionConfig>

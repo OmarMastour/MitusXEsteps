@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 import db
 import insole
+import personas
 import rules
 from models import DecisionIn, DietitianSection, DnaConsentUpdate, FormRecord, FormUpdate, IntakeForm, PatientCreate
 
@@ -130,6 +131,88 @@ def put_form(pid: str, body: FormUpdate):
         diet = new
     db.save_form(pid, form.model_dump(mode="json"), diet.model_dump(mode="json"))
     return get_form(pid)
+
+
+# ---------- roster & profiles ----------
+
+LEVEL_RANK = {"strong": 3, "review": 2, "insufficient_data": 1}
+EXERCISE_LABEL = "Exercise case – given input files (fictional)"
+
+
+def habit_chips(form: IntakeForm) -> list[str]:
+    """Up to 4 short chips, built only from the patient's own form answers (no inference)."""
+    e, a, p = form.eating, form.activity, form.patient
+    protein = sum(v or 0 for v in e.protein_per_week.model_dump().values())
+    chips = [
+        f"{a.fall_count} fall{'s' if a.fall_count != 1 else ''} in 6 months" if a.fall_last_6m and a.fall_count
+        else ("Fall in 6 months" if a.fall_last_6m else None),
+        "Chewing problems" if e.chewing_problems else None,
+        f"{e.meals_per_day} meal{'s' if e.meals_per_day != 1 else ''}/day" if e.meals_per_day is not None else None,
+        f"Protein {protein}/week" if any(v is not None for v in e.protein_per_week.model_dump().values()) else None,
+        {"daily": "Outdoors daily", "sometimes": "Outdoors sometimes", "rarely": "Rarely outdoors"}.get(a.daylight or ""),
+        ("Lives alone" if p.lives_with.lower().startswith("alone") else f"Lives with: {p.lives_with}")
+        if p.lives_with else None,
+    ]
+    return [c for c in chips if c][:4]
+
+
+def _profile(pid: str) -> dict:
+    row = db.get_profile(pid)
+    if not row:
+        return {"synthetic": False, "label": None}
+    return {**row["profile"], "synthetic": row["synthetic"],
+            "label": personas.SYNTHETIC_LABEL if row["synthetic"] else EXERCISE_LABEL}
+
+
+def _roster_entry(patient: dict) -> dict:
+    pid = patient["id"]
+    form, diet, updated = _load_form(pid)
+    df = _insole_df(patient)
+    summary = None if df is None else insole.summarise(df, form.patient.visit_date)
+    results = rules.evaluate_all(form, summary)
+    decisions = db.decisions_for_patient(pid)
+    flags = [{
+        "rule_id": rid, "title": rules.RULE_TITLES[rid], "level": f.level,
+        "decided": any(d["flag_id"] == _flag_id(pid, rid, form) for d in decisions),
+    } for rid, f in results.items() if f is not None]
+    series = [] if df is None else [{"date": r["date"], "steps": r["steps"]} for r in insole.daily_series(df)]
+    valid_dates = [r["date"] for r in series if r["steps"] is not None]
+    profile = _profile(pid)
+    return {
+        "id": pid,
+        "full_name": form.patient.full_name or patient["full_name"],
+        "file": form.patient.patient_file or pid,
+        "age": computed_fields(form)["age"],
+        "sex": profile.get("sex"),
+        "visit_date": form.patient.visit_date.isoformat() if form.patient.visit_date else None,
+        "last_data_date": max(valid_dates + ([form.patient.visit_date.isoformat()] if form.patient.visit_date else []),
+                              default=None),
+        "story": profile.get("story"),
+        "chips": habit_chips(form),
+        "synthetic": profile["synthetic"],
+        "label": profile["label"],
+        "signed_off": diet.signed_off,
+        "flags": sorted(flags, key=lambda f: -LEVEL_RANK[f["level"]]),
+        "severity": sorted((LEVEL_RANK[f["level"]] for f in flags), reverse=True),
+        "steps_series": series,
+        "falls": [] if summary is None else [e["date"] for e in summary["events"] if "fall" in e["event"].lower()],
+    }
+
+
+@app.get("/roster")
+def roster():
+    """Triage list: most severe flags first (strong > review > not enough data), then the most recent
+    data (last insole day, then visit date)."""
+    rows = [_roster_entry(db.get_patient(p["id"])) for p in db.list_patients()]
+    rows.sort(key=lambda r: (r["last_data_date"] or "", r["visit_date"] or ""), reverse=True)
+    rows.sort(key=lambda r: r["severity"], reverse=True)  # stable: keeps recency order within a severity
+    return rows
+
+
+@app.get("/patients/{pid}/profile")
+def get_profile(pid: str):
+    _require_patient(pid)
+    return _profile(pid)
 
 
 # ---------- insole ----------

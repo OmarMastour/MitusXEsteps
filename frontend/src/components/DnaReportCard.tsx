@@ -47,7 +47,7 @@ export function DnaReportCard({ patientId }: { patientId: string }) {
       title="Patient-supplied DNA wellness report (not used)"
       icon={<Dna className="size-5" />}
       badge={<Badge variant="outline">Not used in flags</Badge>}
-      summary="Consumer wellness test, kept on file at the patient's request. It does not feed any rule, flag or advice."
+      summary="Consumer wellness test, if the patient brought one; kept only at their request. It never feeds any rule, flag or advice."
       onOpenChange={(o) => { if (o && state === "idle") void load(); }}
     >
       {state === "loading" && <p className="text-sm text-muted-foreground" aria-live="polite">Loading…</p>}

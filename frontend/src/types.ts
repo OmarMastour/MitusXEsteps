@@ -160,3 +160,38 @@ export interface DnaReport {
   used_in_rules: false;
   guidance: { one_liner: string; if_patient_asks: string; clinical_reasons_instead: string[] };
 }
+
+/** Non-clinical profile. Synthetic personas are fictional; Hedi's holds only facts from the inputs. */
+export interface Profile {
+  sex: "F" | "M" | null;
+  sex_source?: string;
+  background: string | null;
+  living: string | null;
+  story: string | null;
+  habits: string[];
+  mobility: string | null;
+  medicines: string[];
+  goals: string | null;
+  worries: string | null;
+  synthetic: boolean;
+  label: string | null;
+}
+
+export interface RosterEntry {
+  id: string;
+  full_name: string;
+  file: string;
+  age: number | null;
+  sex: "F" | "M" | null;
+  visit_date: string | null;
+  last_data_date: string | null;
+  story: string | null;
+  chips: string[];
+  synthetic: boolean;
+  label: string | null;
+  signed_off: boolean;
+  flags: { rule_id: string; title: string; level: FlagLevel; decided: boolean }[];
+  severity: number[];
+  steps_series: { date: string; steps: number | null }[];
+  falls: string[];
+}
