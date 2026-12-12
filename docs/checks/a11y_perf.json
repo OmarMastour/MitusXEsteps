@@ -35,24 +35,24 @@
     "reduced-motion /patients": []
   },
   "cls": {
-    "/patients": 0,
+    "/patients": 0.0548,
     "/clinician/ZFC-0417": 0.0638,
     "/clinician/ZFC-0521": 0.0527,
-    "/clinician/ZFC-0533": 0.0609,
-    "/clinician/ZFC-0548": 0.0647,
+    "/clinician/ZFC-0533": 0.0521,
+    "/clinician/ZFC-0548": 0.0559,
     "/clinician/ZFC-0552": 0.0533,
     "/clinician/ZFC-0569": 0.0726,
     "/intake?mode=comfortable&fresh=1": 0.0832,
     "/intake?mode=classic&fresh=1": 0.0991,
     "/simulation/hedi": 0.0517,
-    "/handout/ZFC-0417": 0.0924
+    "/handout/ZFC-0417": 0.0092
   },
   "images": {
     "simulation/before-1-top.webp": 40.7,
+    "simulation/before-5-error.webp": 39.3,
     "simulation/before-3-protein.webp": 28.0,
     "simulation/before-4-date.webp": 38.7,
     "simulation/before-2-body.webp": 25.6,
-    "simulation/before-5-error.webp": 39.3,
     "simulation/before-6-clinician.webp": 46.9
   },
   "reduced_motion": {
