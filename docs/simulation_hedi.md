@@ -4,8 +4,7 @@
 > The numbers are measured by a script; the thoughts in quotes are ours, written to illustrate.
 
 The same content is in the app at **`/simulation/hedi`**, driven by `frontend/src/data/simulation_hedi.json`.
-Raw measurements: [`docs/simulation/measurements_before.json`](simulation/measurements_before.json) and
-[`measurements_after.json`](simulation/measurements_after.json), produced by `scripts/walkthrough_hedi.py`.
+Raw measurements: `docs/simulation/measurements_<phase>.json`, written by `scripts/walkthrough_hedi.py` when you run it (not committed).
 
 ## Persona
 

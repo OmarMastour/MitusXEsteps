@@ -12,3 +12,25 @@ backend/data/*.db-journal
 # Python caches
 __pycache__/
 .pytest_cache/
+
+# Generated reports (recreated by `npm run check:a11y` and scripts/walkthrough_hedi.py)
+docs/checks/
+docs/simulation/
+
+# Unused material (portrait prompts never used, placeholder folder)
+docs/persona_image_prompts.md
+frontend/public/personas/
+
+# Editor, OS, tooling and local env files
+.vscode/
+.idea/
+.claude/
+.playwright-mcp/
+test-results/
+playwright-report/
+coverage/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db

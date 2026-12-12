@@ -188,7 +188,7 @@ frontend/  src/pages/{Roster,ClinicianView,IntakeForm,SimulationHedi,Handout}.ts
 scripts/   py.mjs · harness.py · screenshots.py · a11y_check.py · walkthrough_hedi.py · generate_personas.py · record_demo.py
 input/     given files (never modified)
 data/      synthetic/ (generated persona CSVs, labelled; never mixed with input/)
-docs/      simulation_hedi.md · persona_image_prompts.md · screenshots/ · simulation/ · checks/ · demo.webm
+docs/      simulation_hedi.md · screenshots/ · demo.webm
 ```
 
 ## Final checks
