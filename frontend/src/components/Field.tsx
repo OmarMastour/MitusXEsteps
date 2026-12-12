@@ -59,7 +59,7 @@ export function SectionCard({ n, title, description, children }: {
   n: number; title: string; description?: string; children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={`section-${n}`} className="rounded-lg border bg-card shadow-[0_1px_2px_rgba(20,33,43,0.05)]">
+    <section aria-labelledby={`section-${n}`} className="rounded-xl border bg-card shadow-soft">
       <header className="flex items-start gap-3 border-b px-6 py-4">
         <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary" aria-hidden>
           {n}

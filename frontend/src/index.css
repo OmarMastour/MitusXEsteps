@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Calm clinical palette. All text pairs checked for WCAG AA (>= 4.5:1). */
 :root {
   --background: #f5f7f9;
@@ -20,6 +22,43 @@
   --strong-fg: #8f1d22;
   --destructive: #b42318;
   --radius: 0.75rem;
+  /* Charts: one blue hue in two steps (daily vs trend), checked with the dataviz validator. */
+  --chart-daily: #6aa5e8;
+  --chart-trend: #1d4f91;
+  --chart-grid: #e6ebf0;
+  --chart-band: #64748b;
+  --shadow-rgb: 20 33 43;
+  --success: #1f7a4d;
+  color-scheme: light;
+}
+
+/* Dark theme: its own steps (not an automatic inversion). Every text pair >= 4.5:1, checked with
+   scripts/harness.contrast_ratio (lowest: strong red on card, 5.7:1). */
+.dark {
+  --background: #0b131a;
+  --foreground: #e4ebf1;
+  --card: #121d27;
+  --muted: #1a2834;
+  --muted-foreground: #a3b3c2;
+  --border: #26384a;
+  --input: #4a5f73;
+  --primary: #4fb8d0;
+  --primary-foreground: #04212a;
+  --ring: #6fd0e6;
+  --review: #e39a3b;
+  --review-bg: #2a1f10;
+  --review-fg: #f3c27e;
+  --strong: #f06a6a;
+  --strong-bg: #2e1517;
+  --strong-fg: #ffb3b3;
+  --destructive: #f2736a;
+  --chart-daily: #3d7fc9;
+  --chart-trend: #9ccbff;
+  --chart-grid: #22323f;
+  --chart-band: #94a3b8;
+  --shadow-rgb: 0 0 0;
+  --success: #5fd39a;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -40,6 +79,7 @@
   --color-strong-bg: var(--strong-bg);
   --color-strong-fg: var(--strong-fg);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
@@ -49,6 +89,8 @@
 
 @layer base {
   * { border-color: var(--border); }
+  /* Sticky header: keep focused and scrolled-to elements clear of it (WCAG 2.4.11). */
+  html { scroll-padding-top: 5rem; }
   body {
     background: var(--background);
     color: var(--foreground);
@@ -61,7 +103,7 @@
 
 /* ---------- helpers ---------- */
 @utility shadow-soft {
-  box-shadow: 0 1px 2px rgb(20 33 43 / 0.04), 0 8px 24px -12px rgb(20 33 43 / 0.12);
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.05), 0 8px 24px -12px rgb(var(--shadow-rgb) / 0.16);
 }
 @utility font-display {
   font-family: var(--font-display);
@@ -107,3 +149,17 @@
 @media (prefers-reduced-motion: reduce) {
   .drawer, .drawer-overlay { animation: none !important; }
 }
+
+/* Expand / collapse (Radix Collapsible) */
+@keyframes collapsible-down { from { height: 0; opacity: 0; } to { height: var(--radix-collapsible-content-height); opacity: 1; } }
+@keyframes collapsible-up { from { height: var(--radix-collapsible-content-height); opacity: 1; } to { height: 0; opacity: 0; } }
+.collapsible-content { overflow: hidden; }
+.collapsible-content[data-state="open"] { animation: collapsible-down 220ms ease-out; }
+.collapsible-content[data-state="closed"] { animation: collapsible-up 180ms ease-in; }
+@media (prefers-reduced-motion: reduce) {
+  .collapsible-content[data-state] { animation: none; }
+}
+
+/* Theme switch: no transition flash on load; smooth only when the user toggles. */
+.theme-transition, .theme-transition * { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease !important; }
+@media (prefers-reduced-motion: reduce) { .theme-transition, .theme-transition * { transition: none !important; } }

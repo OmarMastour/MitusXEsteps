@@ -92,7 +92,7 @@ def run_checks(base: str) -> list[str]:
 
             if tag == "desktop":
                 # Expanded state: R3 evidence, tooltip on the fall day, DNA card.
-                page.get_by_role("button", name="Show the numbers").nth(2).click()
+                page.get_by_role("button", name="Show the numbers").first.click()  # R3, the strongest, is first
                 page.get_by_role("button", name="Patient-supplied DNA wellness report (not used)").click()
                 page.get_by_text("If the patient asks about it").wait_for()
                 box = page.locator(".recharts-surface").first.bounding_box()

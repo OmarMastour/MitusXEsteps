@@ -13,6 +13,7 @@ import { Sparkline } from "@/components/Sparkline";
 import { ProfileDrawer } from "@/components/ProfileDrawer";
 import { SyntheticBadge } from "@/components/SyntheticBadge";
 import { buttonClass } from "@/components/ui/button-class";
+import { CountUp } from "@/components/motion/CountUp";
 
 const SEX = { F: "Female", M: "Male" } as const;
 
@@ -184,7 +185,7 @@ export default function Roster() {
             {summary.map((s) => (
               <div key={s.label} className="rounded-xl border bg-card px-4 py-3 shadow-soft">
                 <dt className="text-sm text-muted-foreground">{s.label}</dt>
-                <dd className={cn("font-display text-3xl font-semibold tabular-nums", s.cls)}>{s.n}</dd>
+                <dd className={cn("font-display text-3xl font-semibold tabular-nums", s.cls)}><CountUp value={s.n} duration={0.6} /></dd>
               </div>
             ))}
           </dl>

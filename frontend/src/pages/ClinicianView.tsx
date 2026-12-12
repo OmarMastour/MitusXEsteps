@@ -1,11 +1,33 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
+import { motion } from "motion/react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Footprints, Info } from "lucide-react";
 import { api } from "@/api";
 import { useApi } from "@/lib/useApi";
 import { PatientHeader } from "@/components/PatientHeader";
 import { FlagCard } from "@/components/FlagCard";
-import { InsoleChart } from "@/components/InsoleChart";
+import { useToast } from "@/components/Toaster";
+import type { RuleResult } from "@/types";
+
+// Charts (Recharts) load in their own chunk, after the flags are on screen.
+const InsoleChart = lazy(() => import("@/components/InsoleChart").then((m) => ({ default: m.InsoleChart })));
+const SEVERITY = { strong: 3, review: 2, insufficient_data: 1 } as const;
+
+function ClinicianSkeleton() {
+  return (
+    <div className="flex flex-col gap-6" aria-hidden>
+      <div className="flex items-center gap-5 rounded-2xl border bg-card p-7">
+        <div className="skeleton size-22 rounded-full" />
+        <div className="flex flex-1 flex-col gap-3"><div className="skeleton h-8 w-1/3" /><div className="skeleton h-4 w-1/4" /></div>
+        <div className="skeleton size-26 rounded-full" />
+      </div>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
+        <div className="flex flex-col gap-4">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-44 w-full rounded-xl" />)}</div>
+        <div className="skeleton h-80 w-full rounded-xl" />
+      </div>
+    </div>
+  );
+}
 import { FormAnswers } from "@/components/FormAnswers";
 import { DnaReportCard } from "@/components/DnaReportCard";
 import { DietitianPanel } from "@/components/DietitianPanel";
@@ -19,6 +41,7 @@ export default function ClinicianView() {
   const insole = useApi(() => api.getInsole(patientId), [patientId]);
   const profile = useApi(() => api.getProfile(patientId), [patientId]);
   const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? "");
+  const toast = useToast();
 
   const error = form.error ?? flags.error ?? insole.error;
   if (error) {
@@ -30,15 +53,26 @@ export default function ClinicianView() {
     );
   }
   if (!form.data || !flags.data || !insole.data) {
-    return <p className="p-6 text-muted-foreground" aria-live="polite">Loading patient…</p>;
+    return (
+      <>
+        <p className="sr-only" aria-live="polite">Loading patient…</p>
+        <ClinicianSkeleton />
+      </>
+    );
   }
 
-  const active = flags.data.filter((f) => f.status !== "not_fired");
+  // Most severe first (strong, review, not enough data); ties keep rule order.
+  const active = flags.data.filter((f) => f.status !== "not_fired")
+    .sort((a, b) => SEVERITY[b.flag!.level] - SEVERITY[a.flag!.level]);
   const quiet = flags.data.filter((f) => f.status === "not_fired");
-  const onDecided = (n: string) => {
+  const onDecided = (n: string, action: "accept" | "dismiss", r: RuleResult) => {
     localStorage.setItem(NAME_KEY, n);
     setName(n);
     void flags.reload();
+    toast({
+      title: `Decision saved: ${r.rule_id} ${action === "accept" ? "accepted" : "dismissed"}`,
+      body: `Recorded with your note, by ${n}. The audit trail keeps every decision.`,
+    });
   };
 
   return (
@@ -46,7 +80,7 @@ export default function ClinicianView() {
       <Link to="/patients" className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-primary underline-offset-4 hover:underline">
         <ArrowLeft className="size-4" aria-hidden />All patients
       </Link>
-      <PatientHeader rec={form.data} profile={profile.data} />
+      <PatientHeader rec={form.data} profile={profile.data} flags={flags.data} />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <div className="flex min-w-0 flex-col gap-6">
@@ -60,9 +94,15 @@ export default function ClinicianView() {
               </div>
               <p className="text-sm font-medium" aria-live="polite">{active.length} of {flags.data.length} rules raised</p>
             </div>
-            {active.map((r) => <FlagCard key={r.id} result={r} defaultName={name} onDecided={onDecided} />)}
+            {active.map((r, i) => (
+              // Flag cards slide in one after another, most severe first.
+              <motion.div key={r.id} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.35, ease: "easeOut", delay: 0.1 + i * 0.1 }}>
+                <FlagCard result={r} defaultName={name} onDecided={onDecided} />
+              </motion.div>
+            ))}
             {quiet.length > 0 && (
-              <ul className="flex flex-col gap-1 rounded-lg border bg-card px-5 py-3 text-sm">
+              <ul className="flex flex-col gap-1 rounded-xl border bg-card px-5 py-3 text-sm">
                 {quiet.map((r) => (
                   <li key={r.id} className="flex items-center gap-2">
                     <CheckCircle2 className="size-4 text-primary" aria-hidden />
@@ -73,7 +113,7 @@ export default function ClinicianView() {
             )}
           </section>
 
-          <section aria-labelledby="insole-title" className="rounded-lg border bg-card p-5 shadow-[0_1px_2px_rgba(20,33,43,0.05)] sm:p-6">
+          <section aria-labelledby="insole-title" className="rounded-xl border bg-card p-5 shadow-soft sm:p-6">
             <div className="mb-4 flex items-start gap-3">
               <Footprints className="mt-1 size-5 text-muted-foreground" aria-hidden />
               <div>
@@ -83,12 +123,17 @@ export default function ClinicianView() {
                 </p>
               </div>
             </div>
-            <InsoleChart data={insole.data} visitDate={form.data.form.patient.visit_date} />
+            <Suspense fallback={<div className="flex flex-col gap-4" aria-hidden><div className="skeleton h-20 w-full" /><div className="skeleton h-56 w-full" /><div className="skeleton h-52 w-full" /></div>}>
+              <InsoleChart data={insole.data} visitDate={form.data.form.patient.visit_date} />
+            </Suspense>
           </section>
         </div>
 
         <aside className="flex min-w-0 flex-col gap-6" aria-label="Notes and records">
-          <DietitianPanel rec={form.data} onSaved={(r) => form.setData(r)} />
+          <DietitianPanel rec={form.data} onSaved={(r) => {
+            form.setData(r);
+            toast({ title: r.dietitian.signed_off ? "Section 5 saved and signed off" : "Section 5 saved" });
+          }} />
           <FormAnswers rec={form.data} />
           <DnaReportCard patientId={patientId} />
           <p className="flex items-start gap-2 px-1 text-xs text-muted-foreground">

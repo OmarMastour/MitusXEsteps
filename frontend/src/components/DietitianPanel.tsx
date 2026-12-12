@@ -35,7 +35,7 @@ export function DietitianPanel({ rec, onSaved }: { rec: FormRecord; onSaved: (r:
   });
 
   return (
-    <section aria-labelledby="diet-title" className="rounded-lg border bg-card p-5 shadow-[0_1px_2px_rgba(20,33,43,0.05)] sm:p-6">
+    <section aria-labelledby="diet-title" className="rounded-xl border bg-card p-5 shadow-soft sm:p-6">
       <h2 id="diet-title" className="text-lg font-semibold">5. For the dietitian</h2>
       <p className="text-sm text-muted-foreground">Notes and sign-off. Not visible on the patient form.</p>
       <form className="mt-4 flex flex-col gap-4" onSubmit={save} noValidate>

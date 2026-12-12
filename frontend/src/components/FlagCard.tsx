@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion } from "motion/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -82,7 +83,8 @@ function Evidence({ data }: { data: Record<string, unknown> }) {
 }
 
 export function FlagCard({ result, defaultName, onDecided }: {
-  result: RuleResult; defaultName: string; onDecided: (name: string) => void;
+  result: RuleResult; defaultName: string;
+  onDecided: (name: string, action: "accept" | "dismiss", result: RuleResult) => void;
 }) {
   const flag = result.flag!;
   const lv = LEVEL[flag.level];
@@ -104,14 +106,14 @@ export function FlagCard({ result, defaultName, onDecided }: {
     try {
       await api.decide(result.id, { action, ...v });
       reset({ note: "", dietitian_name: v.dietitian_name });
-      onDecided(v.dietitian_name);
+      onDecided(v.dietitian_name, action, result);
     } catch (e) {
       setServerError((e as Error).message);
     }
   });
 
   return (
-    <article aria-labelledby={`${idp}-title`} className={cn("rounded-lg border border-l-4 bg-card shadow-[0_1px_2px_rgba(20,33,43,0.05)]", lv.bar)}>
+    <article aria-labelledby={`${idp}-title`} className={cn("rounded-xl border border-l-4 bg-card shadow-soft", lv.bar)}>
       <div className="flex flex-col gap-4 p-5 sm:p-6">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
@@ -127,10 +129,14 @@ export function FlagCard({ result, defaultName, onDecided }: {
             </p>
           </div>
           {latest && (
-            <Badge variant={latest.action === "accept" ? "default" : "muted"}>
-              {latest.action === "accept" ? <Check aria-hidden /> : <X aria-hidden />}
-              {latest.action === "accept" ? "Accepted" : "Dismissed"} by {latest.dietitian_name}
-            </Badge>
+            // Keyed on the decision id: a new decision "pops" in (scale only, skipped under reduced motion).
+            <motion.span key={latest.id} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: "spring", stiffness: 420, damping: 18 }} className="inline-flex">
+              <Badge variant={latest.action === "accept" ? "default" : "muted"}>
+                {latest.action === "accept" ? <Check aria-hidden /> : <X aria-hidden />}
+                {latest.action === "accept" ? "Accepted" : "Dismissed"} by {latest.dietitian_name}
+              </Badge>
+            </motion.span>
           )}
         </header>
 
