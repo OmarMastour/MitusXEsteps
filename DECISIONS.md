@@ -116,7 +116,7 @@ R3 fires if **any** of these is true for the median over the recent window, comp
 ## Image policy
 - No image-generation key was available, so no portraits were generated. Every patient gets a **locally drawn initials avatar** (SVG, deterministic colours) tagged *Avatar · fictional*.
 - No stock photos and no faces from the web, so a real person cannot be mistaken for a patient. Nothing is fetched at runtime: fonts are self-hosted with @fontsource, and images are local.
-- If portraits are added later, the app picks up `public/personas/<id>.webp` automatically and changes the tag to *AI-generated · fictional*. Hédi's prompt only states what the inputs say (age, sex).
+- If portraits are added later, the app picks up `public/personas/<id>.webp` automatically and changes the tag to *AI-generated · fictional*.
 
 ## Motion and accessibility
 - Motion is there to explain, not to decorate:
