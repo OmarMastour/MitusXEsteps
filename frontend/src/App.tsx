@@ -12,6 +12,7 @@ const IntakeForm = lazy(() => import("@/pages/IntakeForm"));
 const ClinicianView = lazy(() => import("@/pages/ClinicianView"));
 const SimulationHedi = lazy(() => import("@/pages/SimulationHedi"));
 const Handout = lazy(() => import("@/pages/Handout"));
+const SpotMistakes = lazy(() => import("@/pages/SpotMistakes"));
 
 function Layout() {
   const { pathname } = useLocation();
@@ -32,6 +33,7 @@ function Layout() {
             <NavLink to="/patients" className={link}>Patients</NavLink>
             <NavLink to="/intake" className={link}>Patient form</NavLink>
             <NavLink to="/simulation/hedi" className={link}>Hédi's Journey Simulation</NavLink>
+            <NavLink to="/spot-the-mistakes" className={link}>Spot the mistakes</NavLink>
             <span className="mx-1 h-6 w-px bg-border" aria-hidden />
             <ThemeToggle />
           </nav>
@@ -62,6 +64,7 @@ export default function App() {
         <Route path="/clinician/:patientId" element={<ClinicianView />} />
         <Route path="/simulation/hedi" element={<SimulationHedi />} />
         <Route path="/handout/:patientId" element={<Handout />} />
+        <Route path="/spot-the-mistakes" element={<SpotMistakes />} />
         <Route path="*" element={<Navigate to="/patients" replace />} />
       </Route>
     </Routes>

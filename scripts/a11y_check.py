@@ -31,6 +31,7 @@ PAGES = [
     ("/intake?mode=classic&fresh=1", "[data-savebar]"),
     ("/simulation/hedi", "text=Before and after"),
     ("/handout/ZFC-0417", "h1"),
+    ("/spot-the-mistakes", "h1"),
 ]
 CLS_JS = """() => new Promise(res => { let v = 0;
   new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) v += e.value; })
