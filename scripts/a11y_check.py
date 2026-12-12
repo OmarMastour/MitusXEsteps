@@ -52,6 +52,8 @@ def main() -> int:
         browser = p.chromium.launch()
         for scheme in ("light", "dark"):
             ctx = browser.new_context(viewport={"width": 1366, "height": 900}, color_scheme=scheme)
+            # Light is the default; dark is the user's stored choice (the theme toggle).
+            ctx.add_init_script(f"localStorage.setItem('mitus.theme', '{scheme}')")
             page = ctx.new_page()
             images: dict[str, int] = {}
             page.on("response", lambda r: r.request.resource_type == "image" and images.__setitem__(r.url.split("/", 3)[-1], len(r.body())))

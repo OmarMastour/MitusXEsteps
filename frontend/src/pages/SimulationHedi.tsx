@@ -1,21 +1,14 @@
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
-import { ArrowRight, FlaskConical, Info, Laptop, Quote, Wrench } from "lucide-react";
+import { ArrowRight, FlaskConical, Laptop, Quote, Wrench } from "lucide-react";
 import sim from "@/data/simulation_hedi.json";
 import { Avatar } from "@/components/Avatar";
 import { CompareSlider } from "@/components/CompareSlider";
 import { Friction } from "@/components/Friction";
+import { ZoomImage } from "@/components/ZoomImage";
 import { Button } from "@/components/ui/button";
 
 type Level = "none" | "minor" | "major";
-
-function Disclaimer() {
-  return (
-    <p role="note" className="flex items-start gap-2 rounded-xl border border-review/40 bg-review-bg px-4 py-3 text-sm font-medium text-review-fg">
-      <Info className="mt-0.5 size-4 shrink-0" aria-hidden />{sim.disclaimer}
-    </p>
-  );
-}
 
 function Evidence({ items }: { items: { label: string; value: string }[] }) {
   return (
@@ -43,14 +36,12 @@ export default function SimulationHedi() {
   const p = sim.persona;
   return (
     <div className="flex flex-col gap-10">
-      <Disclaimer />
-
       {/* Persona header */}
       <section aria-labelledby="persona-title" className="hero-surface overflow-hidden rounded-2xl border p-6 shadow-soft sm:p-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-start">
           <Avatar id={p.patient_id} name={p.name} size={112} tag />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-primary">Patient journey simulation</p>
+            <p className="text-sm font-medium text-primary">Hédi's Journey Simulation</p>
             <h1 id="persona-title" className="font-display mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
               Filling in the form as {p.name.split(" ")[0]}
             </h1>
@@ -83,7 +74,7 @@ export default function SimulationHedi() {
       <section aria-labelledby="journey-title" className="flex flex-col gap-6">
         <div>
           <h2 id="journey-title" className="font-display text-2xl font-semibold sm:text-3xl">His journey through the original form</h2>
-          <p className="text-muted-foreground">Step by step, with what the script measured.</p>
+          <p className="text-muted-foreground">Step by step, with what the script measured. Hover a screenshot to zoom in.</p>
         </div>
         <ol className="relative flex flex-col gap-6 border-l-2 border-border pl-6 sm:pl-8">
           {sim.steps.map((s, i) => (
@@ -92,8 +83,8 @@ export default function SimulationHedi() {
                 {i + 1}
               </span>
               <article className="grid gap-5 rounded-2xl border bg-card p-5 shadow-soft md:grid-cols-[14rem_minmax(0,1fr)] sm:p-6">
-                <img src={s.screenshot} alt={`Screenshot: ${s.title}`} width={547} height={787} loading="lazy"
-                  className="w-full rounded-lg border object-cover object-top md:h-80" />
+                <ZoomImage src={s.screenshot} alt={`Screenshot: ${s.title}`} width={547} height={787}
+                  className="md:h-80" />
                 <div className="flex min-w-0 flex-col gap-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-lg font-semibold">Step {i + 1}: {s.title}</h3>
@@ -110,7 +101,7 @@ export default function SimulationHedi() {
           ))}
         </ol>
         <motion.article {...reveal(3)} className="grid gap-5 rounded-2xl border bg-card p-5 shadow-soft md:grid-cols-[18rem_minmax(0,1fr)] sm:p-6">
-          <img src={sim.clinician.screenshot} alt="Screenshot: the clinician view on a laptop" loading="lazy" className="w-full rounded-lg border" />
+          <ZoomImage src={sim.clinician.screenshot} alt="Screenshot: the clinician view on a laptop" />
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="flex items-center gap-2 text-lg font-semibold"><Laptop className="size-5" aria-hidden />{sim.clinician.title}</h3>
@@ -158,9 +149,9 @@ export default function SimulationHedi() {
       <section aria-labelledby="ba-title" className="flex flex-col gap-6">
         <div>
           <h2 id="ba-title" className="font-display text-2xl font-semibold sm:text-3xl">Before and after</h2>
-          <p className="text-muted-foreground">Real screenshots from the walkthrough. Drag the slider, or use the buttons.</p>
+          <p className="text-muted-foreground">Real screenshots from the walkthrough. Hover a picture to zoom in.</p>
         </div>
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-6 md:grid-cols-2">
           {[...sim.slowdowns.map((s) => ({ key: String(s.rank), title: `${s.rank}. ${s.title}`, before: s.before, after: s.after_image })),
             { key: "date", title: sim.extra_fix.title, before: sim.extra_fix.before, after: sim.extra_fix.after_image }].map((c) => (
             <figure key={c.key} className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-soft">
@@ -169,20 +160,14 @@ export default function SimulationHedi() {
             </figure>
           ))}
         </div>
-        <p className="rounded-xl border bg-card p-4 text-sm">{sim.extra_fix.text}</p>
       </section>
 
       <section aria-labelledby="try-title" className="hero-surface flex flex-col items-start gap-4 rounded-2xl border p-6 shadow-soft sm:p-8">
         <h2 id="try-title" className="font-display text-2xl font-semibold">Try it as Hédi</h2>
         <p className="max-w-2xl text-muted-foreground">Opens the patient form in comfortable mode, pre-filled with his answers. A banner reminds you it's a simulation; nothing is sent.</p>
         <Button asChild size="lg"><Link to="/intake?mode=comfortable&simulation=hedi&fresh=1"><FlaskConical aria-hidden />Try it as Hédi</Link></Button>
-        <div>
-          <h3 className="mt-2 text-sm font-semibold">Limits of this simulation</h3>
-          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-muted-foreground">{sim.limits.map((l) => <li key={l}>{l}</li>)}</ul>
-        </div>
       </section>
 
-      <Disclaimer />
     </div>
   );
 }

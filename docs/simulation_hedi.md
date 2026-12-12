@@ -1,4 +1,4 @@
-# Patient journey simulation: Hédi fills in the form
+# Hédi's Journey Simulation: Hédi fills in the form
 
 > **Simulated heuristic walkthrough – not a substitute for testing with real older patients.**
 > The numbers are measured by a script; the thoughts in quotes are ours, written to illustrate.

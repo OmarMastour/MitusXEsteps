@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright
 from harness import ROOT, app_servers, save_webp
 
 OUT = ROOT / "docs" / "screenshots"
-ROSTER_ORDER = ["ZFC-0569", "ZFC-0417", "ZFC-0548", "ZFC-0552", "ZFC-0521", "ZFC-0533"]
+ROSTER_ORDER = ["ZFC-0417", "ZFC-0569", "ZFC-0548", "ZFC-0552", "ZFC-0521", "ZFC-0533"]
 EXPECTED = {  # flags each persona's clinician view must show (badge text), from backend/personas.py
     "ZFC-0521": [], "ZFC-0533": [], "ZFC-0548": ["Review"], "ZFC-0552": ["Not enough data"],
     "ZFC-0569": ["Strong", "Strong", "Review"],
@@ -38,8 +38,8 @@ def check_roster(browser, watch, base: str) -> None:
     assert page.get_by_text("Synthetic persona – fictional data", exact=True).count() >= 5
     save_webp(page.screenshot(full_page=True), OUT / "roster.webp")
     # Profile drawer: opens as a dialog, Esc closes it and focus returns to the button.
-    page.get_by_role("button", name="Profile of Ingrid Halvorsen").click()
-    dialog = page.get_by_role("dialog", name="Ingrid Halvorsen")
+    page.get_by_role("button", name="Profile of Fatma Jlassi").click()
+    dialog = page.get_by_role("dialog", name="Fatma Jlassi")
     dialog.get_by_text("Goals, in their words").wait_for()
     page.wait_for_timeout(400)
     save_webp(page.screenshot(), OUT / "roster-profile.webp")
@@ -56,13 +56,17 @@ def check_roster(browser, watch, base: str) -> None:
     print("Roster, profile drawer and persona views OK.")
     ctx.close()
 
-    # Dark mode (OS setting, no stored choice) and the comfortable intake at tablet width.
+    # Light by default, even when the OS prefers dark; the toggle switches to dark and is remembered.
     ctx = browser.new_context(viewport={"width": 1366, "height": 900}, color_scheme="dark", device_scale_factor=1)
     page = ctx.new_page()
     watch(page, "dark")
     page.goto(f"{base}/clinician/ZFC-0417")
     page.locator(".recharts-surface").first.wait_for()
-    assert page.evaluate("document.documentElement.classList.contains('dark')"), "dark theme not applied"
+    assert not page.evaluate("document.documentElement.classList.contains('dark')"), "light is not the default"
+    page.get_by_role("button", name="Dark mode").click()
+    page.reload()
+    page.locator(".recharts-surface").first.wait_for()
+    assert page.evaluate("document.documentElement.classList.contains('dark')"), "dark choice not remembered"
     page.wait_for_timeout(1200)
     save_webp(page.screenshot(full_page=True), OUT / "clinician-dark.webp")
     ctx.close()

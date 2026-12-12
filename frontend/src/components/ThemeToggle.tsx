@@ -3,7 +3,7 @@ import { Moon, Sun } from "lucide-react";
 
 const KEY = "mitus.theme";
 
-/** Light/dark switch. The choice is remembered; until then the OS setting applies (see index.html). */
+/** Light/dark switch. The choice is remembered; the default is light (see index.html). */
 export function ThemeToggle() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
 

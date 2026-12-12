@@ -150,7 +150,7 @@ export default function ClinicianView() {
             Thresholds are not clinically validated for this clinic. See DECISIONS.md.{" "}
             <Link to={`/intake?patient=${patientId}`} className="text-primary underline-offset-4 hover:underline">Edit patient form</Link>
             {patientId === "ZFC-0417" && (
-              <>{" · "}<Link to="/simulation/hedi" className="text-primary underline-offset-4 hover:underline">Patient journey simulation</Link></>
+              <>{" · "}<Link to="/simulation/hedi" className="text-primary underline-offset-4 hover:underline">Hédi's Journey Simulation</Link></>
             )}
           </p>
         </aside>

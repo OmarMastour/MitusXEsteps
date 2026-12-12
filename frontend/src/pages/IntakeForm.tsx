@@ -161,29 +161,27 @@ export default function IntakeForm() {
     </div>
   );
 
+  // Same width and the same place for the layout switch in both modes, so it never jumps when clicked.
   const header = (
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p className="text-sm font-medium text-primary">Zero Family Clinic · Nutrition Service</p>
-        <h1 className="font-display mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">Outpatient assessment form</h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">
-          {comfortable
-            ? "One small step at a time. Your answers are kept on this device as you go, so you can stop and come back later."
-            : "Fields marked * are needed to identify you; everything else may be left blank."}
-        </p>
-      </div>
-      <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">Layout</legend>
-        <div className="inline-flex rounded-full border bg-card p-1">
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm font-medium text-primary">Mitus AI×eSteps Health · Nutrition Service</p>
+        <div role="group" aria-label="Layout" className="grid grid-cols-2 gap-1 rounded-full border bg-card p-1">
           {([["comfortable", "Step by step, larger text"], ["classic", "All on one page"]] as const).map(([m, l]) => (
             <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
-              className={cn("min-h-11 rounded-full px-4 text-sm font-medium",
+              className={cn("min-h-11 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors",
                 mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
               {l}
             </button>
           ))}
         </div>
-      </fieldset>
+      </div>
+      <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Outpatient assessment form</h1>
+      <p className="max-w-2xl text-muted-foreground">
+        {comfortable
+          ? "One small step at a time. Your answers are kept on this device as you go, so you can stop and come back later."
+          : "Fields marked * are needed to identify you; everything else may be left blank."}
+      </p>
     </div>
   );
 
@@ -217,7 +215,7 @@ export default function IntakeForm() {
   // ---------------- classic: everything on one page ----------------
   if (!comfortable) {
     return (
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="mx-auto flex w-full max-w-4xl flex-col gap-6">
         {banner}{header}{restoredNote}
         {SECTIONS.map((s) => (
           <SectionCard key={s.id} n={s.n} title={s.title}>
@@ -251,7 +249,7 @@ export default function IntakeForm() {
   const title = reviewing ? "Check and send" : section.title;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="comfortable mx-auto flex max-w-3xl flex-col gap-6">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="comfortable mx-auto flex w-full max-w-4xl flex-col gap-6">
       {banner}{header}{restoredNote}
 
       <div data-step-total={total} className="flex flex-col gap-2">
@@ -343,7 +341,7 @@ function Section5Note() {
 
 function FormSkeleton() {
   return (
-    <div className="flex flex-col gap-6" aria-busy="true" aria-label="Loading the form">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6" aria-busy="true" aria-label="Loading the form">
       <div className="skeleton h-10 w-2/3" />
       <div className="skeleton h-4 w-1/2" />
       {[0, 1].map((i) => <div key={i} className="skeleton h-64 w-full rounded-2xl" />)}

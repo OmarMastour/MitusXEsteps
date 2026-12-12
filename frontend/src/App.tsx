@@ -4,6 +4,7 @@ import { NavLink, Navigate, Outlet, Route, Routes, useLocation } from "react-rou
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ToastProvider } from "@/components/Toaster";
+import { BrandMark } from "@/components/BrandMark";
 
 // One chunk per page: the charting library only loads on the clinician view.
 const Roster = lazy(() => import("@/pages/Roster"));
@@ -24,13 +25,13 @@ function Layout() {
       <header className="print:hidden sticky top-0 z-30 border-b bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/80">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground" aria-hidden>Z</span>
-            <span className="font-semibold">Zero Family Clinic <span className="font-normal text-muted-foreground">· Nutrition</span></span>
+            <BrandMark />
+            <span className="font-semibold tracking-tight">Mitus AI<span className="text-primary">×</span>eSteps <span className="font-normal text-muted-foreground">Health</span></span>
           </div>
           <nav aria-label="Main" className="flex flex-wrap items-center gap-1">
             <NavLink to="/patients" className={link}>Patients</NavLink>
             <NavLink to="/intake" className={link}>Patient form</NavLink>
-            <NavLink to="/simulation/hedi" className={link}>Patient journey simulation</NavLink>
+            <NavLink to="/simulation/hedi" className={link}>Hédi's Journey Simulation</NavLink>
             <span className="mx-1 h-6 w-px bg-border" aria-hidden />
             <ThemeToggle />
           </nav>
@@ -45,9 +46,6 @@ function Layout() {
           </motion.div>
         </Suspense>
       </main>
-      <footer className="print:hidden mx-auto max-w-7xl px-4 pb-8 text-xs text-muted-foreground sm:px-6">
-        Fictional data, made for a hiring exercise. Suggestions only, not a diagnosis.
-      </footer>
     </>
   );
 }

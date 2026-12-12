@@ -126,7 +126,7 @@ R3 fires if **any** of these is true for the median over the recent window, comp
   - a saved decision "pops" and a toast confirms it.
 - `MotionConfig reducedMotion="user"` plus CSS media queries turn movement off for people who ask for less. A check verifies it: cards have no transform and numbers are final at first paint.
 - Content never depends on an animation to appear. The simulation page first used scroll-triggered reveals, which left content invisible when printed or captured, so it now animates on mount.
-- **Dark mode** has its own token steps, not an inversion. Every text pair was computed at ≥ 4.5:1 (lowest 5.7:1). The choice is remembered and applied before first paint. It defaults to the OS setting.
+- **Dark mode** has its own token steps, not an inversion. Every text pair was computed at ≥ 4.5:1 (lowest 5.7:1). The choice is remembered and applied before first paint. It defaults to light; dark is the user's choice from the header toggle.
 - Status is never shown by colour alone: badges carry an icon and a word, the rule ring has a word legend, and fall markers are named in the caption.
 - axe-core runs on every page in both themes. It found one real bug, an unlabelled stepper input on a later step, now fixed.
 

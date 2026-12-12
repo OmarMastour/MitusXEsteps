@@ -47,7 +47,7 @@ def main() -> None:
         page.mouse.wheel(0, 650)
         say("Cards: habits from the form, 90-day steps with falls marked, flag badges with icon + word.", 5000)
         page.mouse.wheel(0, -650)
-        page.get_by_role("button", name="Profile of Ingrid Halvorsen").click()
+        page.get_by_role("button", name="Profile of Fatma Jlassi").click()
         say("Profile drawer: story, goals and worries in their own words. Context only, never used by a rule.", 4500)
         page.keyboard.press("Escape")
         page.wait_for_timeout(600)

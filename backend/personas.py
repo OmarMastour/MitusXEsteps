@@ -6,11 +6,11 @@ a completed intake form, and a spec for a 90-day insole CSV in Hedi's format, ge
 deterministically by generate_rows() (seeded NumPy) into data/synthetic/.
 
 Expected flags (asserted in tests/test_personas.py):
-  ZFC-0521 Lucia Ferreira    healthy                         -> none
-  ZFC-0533 Jean-Paul Moreau  borderline (-4.8%, -25%, -0.08) -> none, near R1/R3 thresholds
-  ZFC-0548 Margaret Doyle    low intake, stable weight       -> R2 only
-  ZFC-0552 Kwame Asante      insole rarely worn              -> R3 not enough data
-  ZFC-0569 Ingrid Halvorsen  frail, two falls                -> R1 strong, R2, R3 strong
+  ZFC-0521 Leila Ben Salah    healthy                         -> none
+  ZFC-0533 Mohamed Trabelsi  borderline (-4.8%, -25%, -0.08) -> none, near R1/R3 thresholds
+  ZFC-0548 Margaret Chaabane    low intake, stable weight       -> R2 only
+  ZFC-0552 Youssef Gharbi      insole rarely worn              -> R3 not enough data
+  ZFC-0569 Fatma Jlassi  frail, two falls                -> R1 strong, R2, R3 strong
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ PERSONAS: list[dict[str, Any]] = [
         "id": "ZFC-0521",
         "profile": {
             "sex": "F",
-            "background": "Born in Porto, retired primary-school teacher. Moved here 40 years ago.",
+            "background": "Born in Sousse, retired primary-school teacher. Moved here 40 years ago.",
             "living": "Lives with her husband Rui in a house with a garden.",
             "story": "Active and well: walks the dog twice a day and swims on Tuesdays.",
             "habits": ["Porridge with fruit every morning", "Swims with a friend on Tuesdays",
@@ -49,7 +49,7 @@ PERSONAS: list[dict[str, Any]] = [
             "worries": "\"Nothing much. Maybe my knees, one day.\"",
         },
         "form": {
-            "patient": {"full_name": "Lucía Ferreira", "date_of_birth": "1958-05-02", "patient_file": "ZFC-0521",
+            "patient": {"full_name": "Leila Ben Salah", "date_of_birth": "1958-05-02", "patient_file": "ZFC-0521",
                         "lives_with": "my husband", "visit_date": "2026-11-27", "filled_in_by": "patient"},
             "body": {"height_cm": 162, "weight_kg": 63.5, "weight_6m_ago_kg": 63, "unplanned_weight_loss": False},
             "eating": {"meals_per_day": 3, "appetite": "normal",
@@ -72,7 +72,7 @@ PERSONAS: list[dict[str, Any]] = [
         "id": "ZFC-0533",
         "profile": {
             "sex": "M",
-            "background": "Retired lorry driver from Lyon. Drove across Europe for 35 years.",
+            "background": "Retired lorry driver from Sfax. Drove across North Africa and Europe for 35 years.",
             "living": "Lives alone since his divorce; his son visits on Sundays.",
             "story": "Close to several thresholds but under all of them: a little lighter, a little slower.",
             "habits": ["Coffee and bread at the café every morning", "Ready meals on weekdays",
@@ -83,7 +83,7 @@ PERSONAS: list[dict[str, Any]] = [
             "worries": "\"I lost a few kilos without trying. Is that normal at my age?\"",
         },
         "form": {
-            "patient": {"full_name": "Jean-Paul Moreau", "date_of_birth": "1952-07-19", "patient_file": "ZFC-0533",
+            "patient": {"full_name": "Mohamed Trabelsi", "date_of_birth": "1952-07-19", "patient_file": "ZFC-0533",
                         "lives_with": "alone", "visit_date": "2026-11-24", "filled_in_by": "patient"},
             # 83.0 -> 79.0 kg = -4.8%: ticked, but under the 5% needed for R1.
             "body": {"height_cm": 176, "weight_kg": 79, "weight_6m_ago_kg": 83, "unplanned_weight_loss": True},
@@ -110,7 +110,7 @@ PERSONAS: list[dict[str, Any]] = [
         "id": "ZFC-0548",
         "profile": {
             "sex": "F",
-            "background": "Born in Cork, retired seamstress. Has lived here since 1972.",
+            "background": "Born in Manchester, retired seamstress. Married a Tunisian and has lived here since 1972.",
             "living": "Lives alone since her husband Tom died in August.",
             "story": "Recently widowed: eats one or two small meals a day; weight still stable.",
             "habits": ["Tea and toast, often instead of lunch", "Rarely cooks a hot meal now",
@@ -121,7 +121,7 @@ PERSONAS: list[dict[str, Any]] = [
             "worries": "\"Cooking for one feels pointless. Some days I forget to eat.\"",
         },
         "form": {
-            "patient": {"full_name": "Margaret Doyle", "date_of_birth": "1947-02-11", "patient_file": "ZFC-0548",
+            "patient": {"full_name": "Margaret Chaabane", "date_of_birth": "1947-02-11", "patient_file": "ZFC-0548",
                         "lives_with": "alone (husband died in August)", "visit_date": "2026-11-26",
                         "filled_in_by": "patient"},
             "body": {"height_cm": 158, "weight_kg": 59.5, "weight_6m_ago_kg": 60, "unplanned_weight_loss": False},
@@ -144,7 +144,7 @@ PERSONAS: list[dict[str, Any]] = [
         "id": "ZFC-0552",
         "profile": {
             "sex": "M",
-            "background": "Born in Kumasi, retired postal worker. Sings in a church choir.",
+            "background": "Born in Kairouan, retired postal worker. Sings in a malouf choir.",
             "living": "Lives with his wife Akosua in a third-floor flat with a lift.",
             "story": "Wears the insole rarely: it does not fit his diabetic shoes.",
             "habits": ["Rice and stew with fish or beans", "Choir practice on Thursdays",
@@ -155,7 +155,7 @@ PERSONAS: list[dict[str, Any]] = [
             "worries": "\"My feet, because of the sugar.\"",
         },
         "form": {
-            "patient": {"full_name": "Kwame Asante", "date_of_birth": "1945-09-30", "patient_file": "ZFC-0552",
+            "patient": {"full_name": "Youssef Gharbi", "date_of_birth": "1945-09-30", "patient_file": "ZFC-0552",
                         "lives_with": "my wife", "visit_date": "2026-11-20", "filled_in_by": "family"},
             "body": {"height_cm": 170, "weight_kg": 77.5, "weight_6m_ago_kg": 78, "unplanned_weight_loss": False},
             "eating": {"meals_per_day": 3, "appetite": "normal",
@@ -182,7 +182,7 @@ PERSONAS: list[dict[str, Any]] = [
         "id": "ZFC-0569",
         "profile": {
             "sex": "F",
-            "background": "Born in Bergen, retired pharmacist. Widowed for ten years.",
+            "background": "Born in Bizerte, retired pharmacist. Widowed for ten years.",
             "living": "Lives alone in a ground-floor flat; home help three mornings a week. Her daughter lives abroad.",
             "story": "Frail: lost 6 kg, eats little, and has fallen twice since October.",
             "habits": ["Coffee and a biscuit for breakfast", "Soup at lunch, often skips dinner",
@@ -194,7 +194,7 @@ PERSONAS: list[dict[str, Any]] = [
             "worries": "\"Falling again when nobody is here.\"",
         },
         "form": {
-            "patient": {"full_name": "Ingrid Halvorsen", "date_of_birth": "1940-04-08", "patient_file": "ZFC-0569",
+            "patient": {"full_name": "Fatma Jlassi", "date_of_birth": "1940-04-08", "patient_file": "ZFC-0569",
                         "lives_with": "alone, home help 3 mornings a week", "visit_date": "2026-11-28",
                         "filled_in_by": "staff"},
             # 51 -> 45 kg = -11.8%: R1 strong.

@@ -42,7 +42,7 @@ export default function Handout() {
       </div>
       <article className="handout mx-auto w-full max-w-3xl rounded-2xl border bg-card p-8 text-lg leading-relaxed shadow-soft sm:p-10">
         <header className="border-b pb-5">
-          <p className="text-base font-medium text-primary">Zero Family Clinic · Nutrition Service</p>
+          <p className="text-base font-medium text-primary">Mitus AI×eSteps Health · Nutrition Service</p>
           <h1 className="mt-1 font-display text-3xl font-semibold">Your plan after today's visit</h1>
           <p className="mt-2 text-muted-foreground">For {h.patient_name ?? "you"} · visit on {fmtDate(h.visit_date)}</p>
         </header>
