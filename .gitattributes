@@ -2,3 +2,4 @@
 * text=auto eol=lf
 input/** binary
 *.png binary
+backend/deploy_data/** binary
