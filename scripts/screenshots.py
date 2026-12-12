@@ -17,7 +17,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from harness import ROOT, app_servers
+from harness import ROOT, app_servers, save_webp
 
 OUT = ROOT / "docs" / "screenshots"
 ROSTER_ORDER = ["ZFC-0569", "ZFC-0417", "ZFC-0548", "ZFC-0552", "ZFC-0521", "ZFC-0533"]
@@ -36,13 +36,13 @@ def check_roster(browser, watch, base: str) -> None:
     order = page.locator("[data-patient]").evaluate_all("els => els.map(e => e.dataset.patient)")
     assert order == ROSTER_ORDER, f"roster order {order}"
     assert page.get_by_text("Synthetic persona – fictional data", exact=True).count() >= 5
-    page.screenshot(path=OUT / "roster.png", full_page=True)
+    save_webp(page.screenshot(full_page=True), OUT / "roster.webp")
     # Profile drawer: opens as a dialog, Esc closes it and focus returns to the button.
     page.get_by_role("button", name="Profile of Ingrid Halvorsen").click()
     dialog = page.get_by_role("dialog", name="Ingrid Halvorsen")
     dialog.get_by_text("Goals, in their words").wait_for()
     page.wait_for_timeout(400)
-    page.screenshot(path=OUT / "roster-profile.png")
+    save_webp(page.screenshot(), OUT / "roster-profile.webp")
     page.keyboard.press("Escape")
     dialog.wait_for(state="hidden")
     assert page.evaluate("document.activeElement.textContent").startswith("Profile"), "focus did not return"
@@ -54,6 +54,26 @@ def check_roster(browser, watch, base: str) -> None:
         got = page.locator("article [data-level]").evaluate_all("els => els.map(e => e.textContent.trim())")
         assert sorted(got) == sorted(levels), f"{pid}: flags {got}, expected {levels}"
     print("Roster, profile drawer and persona views OK.")
+    ctx.close()
+
+    # Dark mode (OS setting, no stored choice) and the comfortable intake at tablet width.
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900}, color_scheme="dark", device_scale_factor=1)
+    page = ctx.new_page()
+    watch(page, "dark")
+    page.goto(f"{base}/clinician/ZFC-0417")
+    page.locator(".recharts-surface").first.wait_for()
+    assert page.evaluate("document.documentElement.classList.contains('dark')"), "dark theme not applied"
+    page.wait_for_timeout(1200)
+    save_webp(page.screenshot(full_page=True), OUT / "clinician-dark.webp")
+    ctx.close()
+    ctx = browser.new_context(viewport={"width": 820, "height": 1180}, device_scale_factor=1)
+    page = ctx.new_page()
+    watch(page, "comfortable")
+    page.goto(f"{base}/intake?mode=comfortable&fresh=1")
+    page.get_by_text("Step 1 of 6").wait_for()
+    page.add_style_tag(content="[data-stepbar]{position:static!important}")
+    save_webp(page.screenshot(full_page=True), OUT / "intake-comfortable.webp")
+    print("Dark mode and comfortable intake OK.")
     ctx.close()
 
 
@@ -79,7 +99,7 @@ def run_checks(base: str) -> list[str]:
             assert page.get_by_label("BMI, kg/m² (calculated)").input_value() == "23.0"
             # The save bar is sticky; un-stick it so the full-page capture shows it once, at the end.
             page.add_style_tag(content="[data-savebar]{position:static!important}")
-            page.screenshot(path=OUT / f"intake-{tag}.png", full_page=True)
+            save_webp(page.screenshot(full_page=True), OUT / f"intake-{tag}.webp")
 
             page = ctx.new_page()
             watch(page, f"clinician/{tag}")
@@ -88,7 +108,7 @@ def run_checks(base: str) -> list[str]:
             page.locator(".recharts-surface").first.wait_for()
             assert page.locator("article").count() == 3, "expected 3 flag cards"
             assert page.get_by_text("Accepted by").count() == 0, "screenshots must start from a clean seed"
-            page.screenshot(path=OUT / f"clinician-{tag}.png", full_page=True)
+            save_webp(page.screenshot(full_page=True), OUT / f"clinician-{tag}.webp")
 
             if tag == "desktop":
                 # Expanded state: R3 evidence, tooltip on the fall day, DNA card.
@@ -98,7 +118,7 @@ def run_checks(base: str) -> list[str]:
                 box = page.locator(".recharts-surface").first.bounding_box()
                 page.mouse.move(box["x"] + box["width"] * 0.36, box["y"] + box["height"] * 0.5)
                 page.wait_for_timeout(300)
-                page.screenshot(path=OUT / "clinician-expanded.png", full_page=True)
+                save_webp(page.screenshot(full_page=True), OUT / "clinician-expanded.webp")
 
                 # A decision without a note is blocked on the client ...
                 card = page.locator("article").first
@@ -124,7 +144,7 @@ def run_checks(base: str) -> list[str]:
                 assert page.get_by_text("Walk for 10 minutes after lunch.").count() == 1
                 assert page.get_by_text("Your weight").count() == 0, "R1 was not accepted"
                 page.emulate_media(media="print")
-                page.screenshot(path=OUT / "handout-print.png", full_page=True)
+                save_webp(page.screenshot(full_page=True), OUT / "handout-print.webp")
                 print("Handout OK.")
             ctx.close()
         browser.close()

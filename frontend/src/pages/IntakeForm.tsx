@@ -283,7 +283,7 @@ export default function IntakeForm() {
 
       {saveError && <p role="alert" className="font-medium text-destructive">Not sent: {saveError}</p>}
 
-      <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-3 border-t bg-background/95 px-4 py-4 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-6">
+      <div data-stepbar className="sticky bottom-0 -mx-4 flex items-center justify-between gap-3 border-t bg-background/95 px-4 py-4 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-6">
         <Button type="button" variant="outline" size="lg" onClick={() => goTo(step - 1)} disabled={step === 0}>
           <ArrowLeft aria-hidden /> Back
         </Button>

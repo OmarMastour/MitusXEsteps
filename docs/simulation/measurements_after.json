@@ -1,7 +1,7 @@
 {
   "phase": "after",
   "ui": "comfortable mode (one section per screen)",
-  "load_s": 0.49,
+  "load_s": 0.44,
   "page": {
     "targets": {
       "count": 25,
@@ -21,7 +21,7 @@
     "font_hint_px": 17,
     "font_body_px": 14,
     "page_bg": "rgb(245, 247, 249)",
-    "scroll_height": 2031,
+    "scroll_height": 2035,
     "viewport_height": 787,
     "screens_to_scroll": 2.6,
     "muted_contrast": 6.29,
@@ -29,11 +29,11 @@
   },
   "steps_total": 6,
   "shots": {
-    "top": "/simulation/after-1-top.webp (55 KB)",
-    "date": "/simulation/after-4-date.webp (45 KB)",
-    "error": "/simulation/after-5-error.webp (38 KB)",
-    "body": "/simulation/after-2-body.webp (53 KB)",
-    "protein": "/simulation/after-3-protein.webp (37 KB)"
+    "top": "/simulation/after-1-top.webp (56 KB)",
+    "date": "/simulation/after-4-date.webp (47 KB)",
+    "error": "/simulation/after-5-error.webp (40 KB)",
+    "body": "/simulation/after-2-body.webp (52 KB)",
+    "protein": "/simulation/after-3-protein.webp (39 KB)"
   },
   "date_typed_14/03/1955": {
     "fields": [
@@ -66,7 +66,7 @@
     "font_hint_px": 17,
     "font_body_px": 14,
     "page_bg": "rgb(245, 247, 249)",
-    "scroll_height": 1779,
+    "scroll_height": 1783,
     "viewport_height": 787,
     "screens_to_scroll": 2.3,
     "muted_contrast": 6.29,
@@ -91,7 +91,7 @@
     "font_hint_px": 17,
     "font_body_px": 14,
     "page_bg": "rgb(245, 247, 249)",
-    "scroll_height": 1776,
+    "scroll_height": 1780,
     "viewport_height": 787,
     "screens_to_scroll": 2.3,
     "muted_contrast": 6.29,
@@ -100,18 +100,18 @@
   "stepper_target_px": 52,
   "progress_kept_after_reload": true,
   "keyboard_step_1": {
-    "tab_presses": 23,
+    "tab_presses": 24,
     "stops_without_visible_focus": 0,
     "without_focus": []
   },
   "read_aloud_buttons_step_1": 6,
   "clinician": {
-    "first_flag_top_px": 387,
-    "flags_fully_above_fold": 1,
+    "first_flag_top_px": 550,
+    "flags_fully_above_fold": 0,
     "flag_count": 3,
     "words_in_flag_reasons": 99,
     "reading_time_s_at_200wpm": 30,
     "actions_to_decide_one_flag": "type note, type name, click Accept (3)",
-    "shot": "/simulation/after-6-clinician.webp (52 KB)"
+    "shot": "/simulation/after-6-clinician.webp (64 KB)"
   }
 }

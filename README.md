@@ -5,7 +5,21 @@ A hiring exercise with fictional data. It covers:
 - a one-screen clinician view with flag rules and smart-insole charts;
 - a decision on what to do with a consumer DNA report (see [DECISIONS.md](DECISIONS.md)).
 
-**Stack:** React 18 + Vite + TypeScript, Tailwind + shadcn/ui, Recharts, react-hook-form + zod, React Router · FastAPI + SQLite (stdlib `sqlite3`) + pandas.
+**Stack:** React 18 + Vite + TypeScript, Tailwind + shadcn/ui (Radix), Recharts, motion, react-hook-form + zod, React Router · FastAPI + SQLite (stdlib `sqlite3`) + pandas.
+
+## What's new in the final round, and why it matters
+
+| What | Why it matters |
+|---|---|
+| **Hédi's journey, simulated** ([`/simulation/hedi`](docs/simulation_hedi.md)): a Playwright walkthrough of the form on a tablet at 150% zoom plus a keyboard-only pass, the 3 biggest slow-downs ranked with measurements, and before/after screenshots. | The form is for 71-year-olds with reduced vision and less precise taps. Measured problems (14 px text, 46 of 49 targets under 44 px, nothing kept after a reload) became fixes. *A heuristic simulation, not a substitute for testing with real older patients.* |
+| **Comfortable mode** for the patient form (the default): one short step at a time, 18–20 px text, targets ≥ 48 px, plain-language help, steppers with pictures, Day/Month/Year boxes, plain errors next to the field, Read aloud, "Filled in by", and a draft kept on the device. | Re-measured after the fixes: 0 targets under 44 px, the longest screen 2.6 screens (was 4.3), answers survive a reload, every keyboard stop shows focus. |
+| **Triage roster** (`/patients`, the landing page) with **5 synthetic personas** (healthy, borderline, low intake, insole rarely worn, frail) plus Hédi. | Shows the rules on more than one case: each persona is a test fixture with known expected flags. Everything synthetic is labelled *Synthetic persona – fictional data* and lives in `data/synthetic/`, never in `input/`. |
+| **Near-threshold margins** on every rule: "steps −33.9% (threshold −30%, margin 3.9 pts)". | The dietitian sees *how* close a result is, so borderline cases (fired or not) are not hidden by a yes/no. Display only. |
+| **Recovery since the fall**: weekly slope, recovering/stalled/declining, an indicative date back to baseline. | Answers "is he getting better?" without changing any rule. |
+| **Protein gap helper** (ESPEN 1.2–1.5 g/kg/day vs a rough count from the form) with soft, easy-to-chew options. | Turns R2 into a concrete starting point. Labelled *estimate – for the dietitian to adjust*; never uses the DNA report. |
+| **Printable patient handout**, only from the signed-off section 5 and the accepted flags, with fixed wording. | The patient leaves with plain next steps; nothing is generated and nothing unapproved is printed. |
+| **Visual upgrade**: patient hero with a rule summary ring (not a risk score), chart bands and richer tooltips, motion, toasts, skeletons, and a **dark mode** that is remembered. | Faster to scan; AA contrast in both themes; every animation follows *prefers-reduced-motion*. |
+| **Checks**: 49 tests, axe-core on every page (light, dark, reduced motion), layout shift, image budget, a 90 s [demo video](docs/demo.webm). | See [Final checks](#final-checks). |
 
 ## How to run
 
@@ -37,7 +51,7 @@ python -m venv .venv
 pip install -r requirements.txt   # pinned versions
 python seed.py
 uvicorn main:app --port 8000      # API docs at http://localhost:8000/docs
-pytest                            # 31 tests
+pytest                            # 49 tests
 
 cd ../frontend                    # in a second terminal
 npm ci
@@ -48,6 +62,10 @@ npm run dev                       # http://localhost:5173 (proxies /api → :800
 ```bash
 npm run setup:browser   # once: Playwright (pinned) + Chromium into the backend venv
 npm run check:browser   # no need for `npm run dev`; ports 8000/5173 may be in use
+npm run check:a11y      # axe-core on every page (light, dark, reduced motion) + layout shift + image sizes
+npm run personas        # regenerate data/synthetic/*.csv (deterministic; `npm run setup` does it too)
+backend/.venv/Scripts/python scripts/record_demo.py      # docs/demo.webm (macOS/Linux: .venv/bin/python)
+backend/.venv/Scripts/python scripts/walkthrough_hedi.py after   # re-measure the simulation
 ```
 The script never touches the demo database. It:
 1. seeds a **temporary** database;
@@ -59,12 +77,20 @@ The script never touches the demo database. It:
 
 ## Screenshots
 
-| Clinician view | Patient form |
-|---|---|
-| ![Clinician view](docs/screenshots/clinician-desktop.png) | ![Intake form](docs/screenshots/intake-desktop.png) |
+**Demo video (90 s):** [docs/demo.webm](docs/demo.webm). It shows the roster → Hédi → flags and near-threshold → trend → accept with a note → handout → simulation → comfortable intake.
 
-- **Expanded:** evidence, chart tooltip on the fall day, DNA card. See [clinician-expanded.png](docs/screenshots/clinician-expanded.png).
-- **Tablet (820 px):** [clinician-tablet.png](docs/screenshots/clinician-tablet.png) · [intake-tablet.png](docs/screenshots/intake-tablet.png).
+| Roster | Clinician view |
+|---|---|
+| ![Roster](docs/screenshots/roster.webp) | ![Clinician view](docs/screenshots/clinician-desktop.webp) |
+| **Comfortable patient form (820 px)** | **Dark mode** |
+| ![Comfortable intake](docs/screenshots/intake-comfortable.webp) | ![Dark mode](docs/screenshots/clinician-dark.webp) |
+
+More screenshots (all WebP, ≤ 100 KB):
+- [profile drawer](docs/screenshots/roster-profile.webp)
+- [expanded evidence and tooltip](docs/screenshots/clinician-expanded.webp)
+- [printed handout](docs/screenshots/handout-print.webp)
+- [classic form](docs/screenshots/intake-desktop.webp)
+- tablet: [clinician](docs/screenshots/clinician-tablet.webp) · [form](docs/screenshots/intake-tablet.webp)
 
 ## What it does
 
@@ -120,7 +146,8 @@ R3 now fires for Hedi under each of the three windows compared in [DECISIONS.md]
 ## Data notes: what is not in the inputs
 
 Nothing on the paper form was unreadable. These points were not in the inputs, or needed interpretation:
-- **Patient sex** is not on the form, so it is not stored and not used. Some guidelines use sex-specific cut-offs; none of the three rules here does.
+- **Patient sex** is not on the form. The final-round brief describes Hédi as a man, so his roster profile says "Male", with that source noted. No rule uses sex.
+- **Hédi's profile** holds only facts from the inputs. His background, goals and worries are shown as *Not recorded*: they are never invented. The five personas are fictional on purpose, and labelled as such.
 - **Consent to share the DNA report** is not stated anywhere. It is stored as *Not recorded*.
 - **The DNA report names "Hedi M."**, not the full name or file number. It is linked to ZFC-0417 on the assumption that the patient brought it in.
 - **Paper free text mapped to structured fields:**
@@ -133,13 +160,17 @@ Nothing on the paper form was unreadable. These points were not in the inputs, o
 - **The insole data runs to 29 Nov**, 4 days after the visit (25 Nov). Those days are charted but not used by R3.
 
 ## Limitations
-- **One patient** (ZFC-0417). The CSV path is stored on the patient record, and there is no upload or device integration.
+- **One real exercise case** (ZFC-0417) plus 5 synthetic personas. CSV paths are stored on the patient record; there is no upload or device integration.
+- **The simulation is heuristic.** A script cannot feel confusion or fatigue, and real tablets, screen readers and native pickers were not tested. Test with real older patients and their families before relying on the fixes.
+- **Display-only helpers are rough.** The "near" bands, the recovery slope and ETA, and the protein portion assumptions are not validated. None of them feeds a rule.
+- **FHIR export: skipped** (lowest priority). The data maps naturally onto a QuestionnaireResponse plus Observations (weight, steps, gait speed).
+- **Layout shift is low, not zero.** The worst page scores 0.099 CLS (Core Web Vitals "good" is ≤ 0.1), from skeletons being swapped for content.
 - **No authentication or roles.** Anyone who can reach the app can see the DNA report and record decisions. The dietitian name is typed, not taken from a login.
 - **The DNA access log can't identify the user.** It records *that* the report was read, consent changed or the report deleted, and *when*, but not *who*, because there is no login.
 - **Thresholds are not clinically validated for this clinic.** They come from GLIM / MUST / MNA / EWGSOP2 / Perera 2006, plus one clinic heuristic (−30% steps). The 0.10 m/s meaningful change was established on standardised walk tests; applying it to free-living insole speed is an assumption.
 - **R1 relies on a recalled weight.** The 6-month weight is what the patient remembers, not a measurement.
 - **No migrations, no backups.** SQLite file in `backend/data/`.
-- **Light theme only.** No i18n; the copy is English only.
+- **No i18n;** the copy is English only.
 - `uvicorn` runs without `--reload`: its file watcher hung on Windows during testing.
 
 ## What I'd do next
@@ -147,14 +178,31 @@ Nothing on the paper form was unreadable. These points were not in the inputs, o
 2. **Validate the thresholds** with the clinic's dietitians on past cases. In particular, check the R3 window and the −30% cut-off, and whether R2 should have a strong level.
 3. **Multiple visits per patient.** Store weight history so R1 uses measured weights, not recalled ones, and show flag trends across visits.
 4. **Insole ingestion.** Upload or device sync, with data-quality alerts (e.g. many days not worn).
-5. **Front-end tests.** Playwright in CI on top of the screenshot script, plus axe-core accessibility checks.
-6. **Translations** (French / Arabic) for the patient form, and a print view of the clinician summary.
+5. **Usability sessions with 5–8 older patients** (and a family member) on a real tablet, to confirm or overturn the simulation.
+6. **Translations** (French / Arabic) for the patient form and handout; a FHIR R4 export; CI running the browser and axe checks.
 
 ## Layout
 ```
-backend/   main.py (routes) · models.py · db.py · rules.py · insole.py · seed.py · tests/ · requirements*.txt (pinned)
-frontend/  src/pages/{IntakeForm,ClinicianView}.tsx · src/components/ · src/api.ts · src/types.ts
-scripts/   py.mjs (cross-platform venv runner) · screenshots.py
+backend/   main.py (routes) · models.py · db.py · rules.py · insole.py · nutrition.py · personas.py · seed.py · tests/
+frontend/  src/pages/{Roster,ClinicianView,IntakeForm,SimulationHedi,Handout}.tsx · src/components/ · src/data/simulation_hedi.json
+scripts/   py.mjs · harness.py · screenshots.py · a11y_check.py · walkthrough_hedi.py · generate_personas.py · record_demo.py
 input/     given files (never modified)
-docs/      screenshots/ (generated by scripts/screenshots.py)
+data/      synthetic/ (generated persona CSVs, labelled; never mixed with input/)
+docs/      simulation_hedi.md · persona_image_prompts.md · screenshots/ · simulation/ · checks/ · demo.webm
 ```
+
+## Final checks
+
+Run on branch `feature/final-polish` (Windows 11, Python 3.11 venv, Node 24).
+
+| Check | Result |
+|---|---|
+| `npm test` (pytest) | **49 passed**: the 32 earlier tests unchanged, plus 8 persona/roster and 9 insight tests |
+| `tsc --noEmit`, `npm run build` | clean; Recharts lazy-loaded in its own chunk (≈ 119 kB gzip), loaded only by the clinician view |
+| `npm run check:browser` | roster order, profile drawer (Esc, focus return), every persona's flags, dark mode, comfortable mode, decision flow plus toast, handout; **no console errors, warnings or failed requests** |
+| `npm run check:a11y` | axe-core (WCAG 2.x A/AA) on 11 pages plus every comfortable step, light and dark, plus reduced motion: **0 serious/critical** |
+| Reduced motion | cards do not move and numbers are final at first paint (tested) |
+| Layout shift | max CLS 0.099 (classic form), others ≤ 0.083 |
+| Images | every served image ≤ 100 KB (largest 64 KB); README screenshots ≤ 100 KB |
+| Clean clone | `git clone` → `npm run setup` → `npm test` → `npm run dev`: see the commit log of this branch |
+

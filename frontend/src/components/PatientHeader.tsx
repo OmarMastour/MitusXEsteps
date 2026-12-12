@@ -58,8 +58,20 @@ function RuleRing({ flags }: { flags: RuleResult[] }) {
           return (
             <li key={f.rule_id} className="flex items-center gap-2">
               <Icon className="size-4 shrink-0" style={{ color: SEGMENT_COLOR[f.flag?.level ?? "not_fired"] === "var(--color-border)" ? "var(--color-muted-foreground)" : SEGMENT_COLOR[f.flag!.level] }} aria-hidden />
-              <span className="font-medium">{f.rule_id}</span>
-              <span className="text-muted-foreground">{lv ? lv.label : "Not raised"}</span>
+              {lv ? (
+                <a href={`#flag-${f.rule_id}`} className="rounded-sm underline-offset-4 hover:underline"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    const card = document.getElementById(`flag-${f.rule_id}`);
+                    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+                    card?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+                    card?.focus({ preventScroll: true });
+                  }}>
+                  <span className="font-medium">{f.rule_id}</span> <span className="text-muted-foreground">{lv.label}</span>
+                </a>
+              ) : (
+                <span><span className="font-medium">{f.rule_id}</span> <span className="text-muted-foreground">Not raised</span></span>
+              )}
             </li>
           );
         })}

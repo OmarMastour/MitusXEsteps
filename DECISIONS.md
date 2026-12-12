@@ -105,3 +105,40 @@ R3 fires if **any** of these is true for the median over the recent window, comp
 - **Two stacked charts share one time axis** (steps, gait speed) instead of a dual-axis chart. The chart colours were checked with a palette validator (lightness, chroma, colour-blind separation). The light bar colour is below 3:1 contrast, so the full data table is one click away.
 - **Accessibility:** a label on every input, `aria-describedby` for errors, legends on radio groups, a skip link, visible focus rings and keyboard-operable Radix primitives.
 - **Layout:** two columns on desktop, one column on tablet (checked at 820 px).
+
+## Synthetic personas (final round)
+- **Why:** one patient cannot show that the rules behave. Five fictional personas cover the cases that matter: healthy (no flags), borderline (just under R1 and R3), low intake without weight loss (R2 only), insole rarely worn (R3 "not enough data") and frail with two falls (R1 strong, R2, R3 strong). Each is a pytest fixture with its expected flags.
+- **Deterministic:** `backend/personas.py` holds the profiles, forms and generator specs. `scripts/generate_personas.py` writes the 90-day CSVs with seeded NumPy, adding noise, non-worn and short-wear days, and events. A test regenerates them and compares bytes. The borderline week is calibrated to exactly −25% steps and −0.08 m/s, so it sits under the cut-offs by design rather than by luck.
+- **Never mixed with the inputs:** the files live in `data/synthetic/` (with a README), never in `input/`. Profiles carry a `synthetic` flag, and the UI labels them *Synthetic persona – fictional data* on the roster, in the drawer and in the clinician view.
+- **Hédi's profile stays factual:** only what the inputs say. Background, goals and worries show *Not recorded*.
+- **Profiles are context, not data for rules.** Story, habits, goals and worries never feed a rule. The habit chips on the roster are built from the patient's own form answers.
+
+## Image policy
+- No image-generation key was available, so no portraits were generated. Every patient gets a **locally drawn initials avatar** (SVG, deterministic colours) tagged *Avatar · fictional*.
+- No stock photos and no faces from the web, so a real person cannot be mistaken for a patient. Nothing is fetched at runtime: fonts are self-hosted with @fontsource, and images are local.
+- `docs/persona_image_prompts.md` has one prompt per person, Hédi included, if portraits are added later. The app picks up `public/personas/<id>.webp` automatically and changes the tag to *AI-generated · fictional*. Hédi's prompt only states what the inputs say (age, sex).
+
+## Motion and accessibility
+- Motion is there to explain, not to decorate:
+  - flag cards arrive strongest first;
+  - numbers count up once;
+  - charts draw in;
+  - a saved decision "pops" and a toast confirms it.
+- `MotionConfig reducedMotion="user"` plus CSS media queries turn movement off for people who ask for less. A check verifies it: cards have no transform and numbers are final at first paint.
+- Content never depends on an animation to appear. The simulation page first used scroll-triggered reveals, which left content invisible when printed or captured, so it now animates on mount.
+- **Dark mode** has its own token steps, not an inversion. Every text pair was computed at ≥ 4.5:1 (lowest 5.7:1). The choice is remembered and applied before first paint. It defaults to the OS setting.
+- Status is never shown by colour alone: badges carry an icon and a word, the rule ring has a word legend, and fall markers are named in the caption.
+- axe-core runs on every page in both themes. It found one real bug, an unlabelled stepper input on a later step, now fixed.
+
+## Display-only helpers: near threshold, recovery trend, protein gap, handout
+- **None of them feeds a rule or a flag.** The rules are unchanged, and tests assert that flags are the same with or without them.
+- **Near threshold** is defined in one place (`THRESHOLDS["near"]`): within about 1/5 to 1/3 of each cut-off, the size of ordinary week-to-week noise or a 1 kg scale difference. It is shown for fired and not-fired rules alike, because "just under" deserves as much attention as "just over".
+- **Recovery trend:** a straight line through weekly medians since the last fall. It needs ≥ 3 weeks with ≥ 3 valid days each, and the date back to baseline is labelled *indicative*.
+- **Protein gap:** the ESPEN 1.2–1.5 g/kg/day target against a rough count from the form. Every assumption is printed next to the number, and it is labelled *estimate – for the dietitian to adjust*.
+- **Handout:** fixed, human-written sentences for each accepted flag, plus the dietitian's own "next steps for the patient". It only appears after sign-off. Clinical notes, dismissed flags and the DNA report are never printed.
+
+## Limits of the simulation
+- It is a **heuristic walkthrough by script**, not user research. The measurements are real (text size, target size, scroll length, focus, what survives a reload); the thoughts are illustrations.
+- Chromium emulated a tablet, so real touch, the native date pickers, screen readers and fatigue were not tested. One expected problem, typing "14/03/1955", did not reproduce, and that is reported rather than hidden.
+- One fix has a measured cost. The new header pushes the first flag card lower on a laptop (550 px against 387 px); the rule summary above it, with links to each card, is the trade.
+- Next step: short sessions with 5–8 older patients and a family member on a real tablet.

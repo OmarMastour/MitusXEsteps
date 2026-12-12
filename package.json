@@ -10,7 +10,9 @@
     "typecheck": "npm --prefix frontend run typecheck",
     "build": "npm --prefix frontend run build",
     "setup:browser": "node scripts/py.mjs setup-browser",
-    "check:browser": "node scripts/py.mjs check-browser"
+    "check:browser": "node scripts/py.mjs check-browser",
+    "check:a11y": "node scripts/py.mjs check-a11y",
+    "personas": "node scripts/py.mjs personas"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"

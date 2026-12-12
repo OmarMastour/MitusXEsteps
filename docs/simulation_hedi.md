@@ -45,6 +45,8 @@ For this walkthrough we assume:
 
 **The dietitian, between two appointments** ![](../frontend/public/simulation/before-6-clinician.webp)
 - The first flag starts 387 px down, and only 1 of the 3 flags is fully visible on a 1366 × 768 laptop.
+- After the visual upgrade, the header shows all three rule results at a glance, each linked to its card, and the strongest card comes first.
+  - Measured trade-off: the first full card now starts lower (550 px; 0 of 3 fully visible), because the summary takes that space.
 - The three flag reasons are 99 words long, about 30 s to read.
 - Deciding one flag takes 3 actions.
 - Verdict: workable. The new hero header and the near-threshold badges help her see where to look first.

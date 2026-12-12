@@ -114,7 +114,7 @@ export function FlagCard({ result, defaultName, onDecided }: {
   });
 
   return (
-    <article aria-labelledby={`${idp}-title`} className={cn("rounded-xl border border-l-4 bg-card shadow-soft", lv.bar)}>
+    <article id={idp} tabIndex={-1} aria-labelledby={`${idp}-title`} className={cn("rounded-xl border border-l-4 bg-card shadow-soft", lv.bar)}>
       <div className="flex flex-col gap-4 p-5 sm:p-6">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">

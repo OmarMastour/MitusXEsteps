@@ -108,7 +108,7 @@
       { "label": "Actions to decide one flag", "value": "3 (note, name, Accept)" }
     ],
     "friction": "minor",
-    "verdict": "Workable, but the flags sit below a large header. The new hero header puts the risk summary at the top, and the near-threshold badges tell her where to look first."
+    "verdict": "Workable, but the flags sit below a large header. After: the header shows all three rule results at a glance (a rule summary, not a risk score), each one a link to its card, the strongest card comes first, and near-threshold badges show what is borderline. Trade-off, measured: the first full card now starts lower (550 px, 0 of 3 fully visible on a 1366 × 768 laptop), because the summary takes that space."
   },
   "slowdowns": [
     {

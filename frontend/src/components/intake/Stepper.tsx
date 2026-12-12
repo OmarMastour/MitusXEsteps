@@ -37,6 +37,7 @@ export const Stepper = forwardRef<HTMLInputElement, {
         value={n ?? ""}
         onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
         onBlur={onBlur}
+        aria-labelledby={`${id}-legend`}
         aria-describedby={aria["aria-describedby"]}
         aria-invalid={aria["aria-invalid"]}
         className={cn(
