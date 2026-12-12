@@ -24,7 +24,6 @@ frontend/public/personas/
 # Editor, OS, tooling and local env files
 .vscode/
 .idea/
-.claude/
 .playwright-mcp/
 test-results/
 playwright-report/
