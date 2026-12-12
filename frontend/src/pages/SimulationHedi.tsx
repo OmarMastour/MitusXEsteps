@@ -74,7 +74,7 @@ export default function SimulationHedi() {
       <section aria-labelledby="journey-title" className="flex flex-col gap-6">
         <div>
           <h2 id="journey-title" className="font-display text-2xl font-semibold sm:text-3xl">His journey through the original form</h2>
-          <p className="text-muted-foreground">Step by step, with what the script measured. Hover a screenshot to zoom in.</p>
+          <p className="text-muted-foreground">Step by step, with what the script measured. Hover or tap a screenshot to see it larger.</p>
         </div>
         <ol className="relative flex flex-col gap-6 border-l-2 border-border pl-6 sm:pl-8">
           {sim.steps.map((s, i) => (
@@ -83,8 +83,8 @@ export default function SimulationHedi() {
                 {i + 1}
               </span>
               <article className="grid gap-5 rounded-2xl border bg-card p-5 shadow-soft md:grid-cols-[14rem_minmax(0,1fr)] sm:p-6">
-                <ZoomImage src={s.screenshot} alt={`Screenshot: ${s.title}`} width={547} height={787}
-                  className="md:h-80" />
+                <ZoomImage src={s.screenshot} alt={`Screenshot: ${s.title}`} width={821} height={1181}
+                  className="md:h-80" crop />
                 <div className="flex min-w-0 flex-col gap-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-lg font-semibold">Step {i + 1}: {s.title}</h3>
@@ -100,8 +100,8 @@ export default function SimulationHedi() {
             </motion.li>
           ))}
         </ol>
-        <motion.article {...reveal(3)} className="grid gap-5 rounded-2xl border bg-card p-5 shadow-soft md:grid-cols-[18rem_minmax(0,1fr)] sm:p-6">
-          <ZoomImage src={sim.clinician.screenshot} alt="Screenshot: the clinician view on a laptop" />
+        <motion.article {...reveal(3)} className="grid items-start gap-5 rounded-2xl border bg-card p-5 shadow-soft md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:p-6">
+          <ZoomImage src={sim.clinician.screenshot} alt="Screenshot: the clinician view on a laptop" width={1366} height={768} />
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="flex items-center gap-2 text-lg font-semibold"><Laptop className="size-5" aria-hidden />{sim.clinician.title}</h3>
@@ -149,7 +149,7 @@ export default function SimulationHedi() {
       <section aria-labelledby="ba-title" className="flex flex-col gap-6">
         <div>
           <h2 id="ba-title" className="font-display text-2xl font-semibold sm:text-3xl">Before and after</h2>
-          <p className="text-muted-foreground">Real screenshots from the walkthrough. Hover a picture to zoom in.</p>
+          <p className="text-muted-foreground">Real screenshots from the walkthrough. Hover or tap a picture to see it larger.</p>
         </div>
         <div className="grid gap-6 md:grid-cols-2">
           {[...sim.slowdowns.map((s) => ({ key: String(s.rank), title: `${s.rank}. ${s.title}`, before: s.before, after: s.after_image })),

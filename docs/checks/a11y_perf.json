@@ -35,7 +35,7 @@
     "reduced-motion /patients": []
   },
   "cls": {
-    "/patients": 0.014,
+    "/patients": 0,
     "/clinician/ZFC-0417": 0.0003,
     "/clinician/ZFC-0521": 0.0003,
     "/clinician/ZFC-0533": 0.0003,
@@ -44,15 +44,15 @@
     "/clinician/ZFC-0569": 0.0003,
     "/intake?mode=comfortable&fresh=1": 0.0002,
     "/intake?mode=classic&fresh=1": 0.0002,
-    "/simulation/hedi": 0.0018,
+    "/simulation/hedi": 0.001,
     "/handout/ZFC-0417": 0.0025
   },
   "images": {
-    "simulation/before-1-top.webp": 40.7,
     "simulation/before-3-protein.webp": 28.0,
+    "simulation/before-5-error.webp": 39.3,
+    "simulation/before-1-top.webp": 40.7,
     "simulation/before-4-date.webp": 38.7,
     "simulation/before-2-body.webp": 25.6,
-    "simulation/before-5-error.webp": 39.3,
     "simulation/before-6-clinician.webp": 46.9
   },
   "reduced_motion": {
