@@ -1,10 +1,12 @@
 import { lazy, Suspense } from "react";
+import { MotionConfig } from "motion/react";
 import { NavLink, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
 // One chunk per page: the charting library only loads on the clinician view.
 const IntakeForm = lazy(() => import("@/pages/IntakeForm"));
 const ClinicianView = lazy(() => import("@/pages/ClinicianView"));
+const SimulationHedi = lazy(() => import("@/pages/SimulationHedi"));
 
 function Layout() {
   const link = ({ isActive }: { isActive: boolean }) =>
@@ -23,6 +25,7 @@ function Layout() {
           <nav aria-label="Main" className="flex gap-1">
             <NavLink to="/intake" className={link}>Patient form</NavLink>
             <NavLink to="/clinician/ZFC-0417" className={link}>Clinician view</NavLink>
+            <NavLink to="/simulation/hedi" className={link}>Patient journey simulation</NavLink>
           </nav>
         </div>
       </header>
@@ -40,12 +43,16 @@ function Layout() {
 
 export default function App() {
   return (
+    // reducedMotion="user": every motion component follows the OS "reduce motion" setting.
+    <MotionConfig reducedMotion="user">
     <Routes>
       <Route element={<Layout />}>
         <Route path="/intake" element={<IntakeForm />} />
         <Route path="/clinician/:patientId" element={<ClinicianView />} />
+        <Route path="/simulation/hedi" element={<SimulationHedi />} />
         <Route path="*" element={<Navigate to="/clinician/ZFC-0417" replace />} />
       </Route>
     </Routes>
+    </MotionConfig>
   );
 }

@@ -11,6 +11,8 @@ export function FormAnswers({ rec }: { rec: FormRecord }) {
   const pr = e.protein_per_week;
   const sections: [string, [string, string][]][] = [
     ["1. Patient", [
+      ["Filled in by", p.filled_in_by == null ? "not answered"
+        : { patient: "The patient", family: "A family member", staff: "Clinic staff" }[p.filled_in_by]],
       ["Full name", t(p.full_name)], ["Date of birth", fmtDate(p.date_of_birth)], ["Patient file", t(p.patient_file)],
       ["Lives with", t(p.lives_with)], ["Date of visit", fmtDate(p.visit_date)],
     ]],

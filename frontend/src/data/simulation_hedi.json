@@ -1,0 +1,159 @@
+{
+  "disclaimer": "Simulated heuristic walkthrough – not a substitute for testing with real older patients.",
+  "method": "Scripted with Playwright (scripts/walkthrough_hedi.py): a tablet of 820 × 1180 px at 150% browser zoom (547 × 787 CSS px, touch), plus a keyboard-only pass. Numbers below are measured by the script; the thoughts in quotes are written by us to illustrate, not said by a real person.",
+  "persona": {
+    "patient_id": "ZFC-0417",
+    "name": "Hédi Mansour",
+    "age": 71,
+    "lives_with": "his daughter",
+    "facts": [
+      "Lost weight: 74 kg six months ago, 68 kg now",
+      "His dentures hurt when he chews",
+      "Fell at home on 1 October; walks less since",
+      "Rarely goes out"
+    ],
+    "assumptions": [
+      { "label": "Vision", "text": "Reduced near vision: zooms the tablet to 150%." },
+      { "label": "Hands", "text": "Slower, less precise taps." },
+      { "label": "Device", "text": "Fills the form on a tablet, in the waiting room or at home." },
+      { "label": "Help", "text": "His daughter may sit with him and help." },
+      { "label": "Tech", "text": "Not tech-savvy: uses the tablet for calls and photos." }
+    ]
+  },
+  "steps": [
+    {
+      "id": "open",
+      "title": "He opens the form",
+      "screenshot": "/simulation/before-1-top.webp",
+      "action": "Zooms in to 150% because the writing is small, then starts scrolling.",
+      "thought": "The letters are tiny. And it goes on and on.",
+      "evidence": [
+        { "label": "Text size", "value": "14 px labels and answers" },
+        { "label": "Page length", "value": "4.3 screens at 150% zoom" },
+        { "label": "Tap targets under 44 px", "value": "46 of 49" }
+      ],
+      "friction": "major"
+    },
+    {
+      "id": "body",
+      "title": "Weight questions",
+      "screenshot": "/simulation/before-2-body.webp",
+      "action": "Reads “Weight loss you did not plan?”.",
+      "thought": "Did not plan? I never planned anything. What do they mean?",
+      "evidence": [
+        { "label": "Clinic words on the page", "value": "7 (“did not plan”, “Protein foods”, “Supplements”, “daylight”, “BMI”, “kg/m²”, “portions”)" },
+        { "label": "Helper text under questions", "value": "none" }
+      ],
+      "friction": "minor"
+    },
+    {
+      "id": "protein",
+      "title": "Protein foods per week",
+      "screenshot": "/simulation/before-3-protein.webp",
+      "action": "Has to count, for each of 4 foods, how many times a week he eats it, and type the number.",
+      "thought": "Eggs in a week… Monday, Tuesday… I don't know. Two?",
+      "evidence": [
+        { "label": "Weekly counts to work out", "value": "4" },
+        { "label": "Input", "value": "40 px number boxes, on-screen keyboard needed" }
+      ],
+      "friction": "major"
+    },
+    {
+      "id": "date",
+      "title": "Date of birth",
+      "screenshot": "/simulation/before-4-date.webp",
+      "action": "Types his date of birth the way he writes it: 14/03/1955.",
+      "thought": "Fourteen, March, fifty-five. Good.",
+      "evidence": [
+        { "label": "Typed “14/03/1955” (Chromium, fr-FR and en-US)", "value": "accepted as 14 March 1955" },
+        { "label": "Visible keyboard focus", "value": "missing on both date fields" },
+        { "label": "Not testable here", "value": "the calendar/wheel picker of a real tablet" }
+      ],
+      "friction": "minor"
+    },
+    {
+      "id": "reload",
+      "title": "He takes a break",
+      "screenshot": "/simulation/before-1-top.webp",
+      "action": "Changes an answer, puts the tablet down; the page reloads before he presses Save.",
+      "thought": "Where did my answers go? I have to start again?",
+      "evidence": [
+        { "label": "Answer kept after a reload", "value": "no" },
+        { "label": "Save and continue later", "value": "not available" }
+      ],
+      "friction": "major"
+    },
+    {
+      "id": "error",
+      "title": "He presses Save, something is missing",
+      "screenshot": "/simulation/before-5-error.webp",
+      "action": "The bar at the bottom says “Please check the highlighted fields.”",
+      "thought": "Which ones? I can't see anything highlighted.",
+      "evidence": [
+        { "label": "Error text size", "value": "12 px" },
+        { "label": "Distance from Save to the error", "value": "348 px up the page" },
+        { "label": "Keyboard: Tab presses to reach Save", "value": "29" }
+      ],
+      "friction": "major"
+    }
+  ],
+  "clinician": {
+    "title": "And the dietitian, between two appointments",
+    "screenshot": "/simulation/before-6-clinician.webp",
+    "thought": "I have two minutes: what needs my attention?",
+    "evidence": [
+      { "label": "First flag starts", "value": "387 px down (1366 × 768 laptop)" },
+      { "label": "Flags fully visible without scrolling", "value": "1 of 3" },
+      { "label": "Words in the three flag reasons", "value": "99 (about 30 s to read)" },
+      { "label": "Actions to decide one flag", "value": "3 (note, name, Accept)" }
+    ],
+    "friction": "minor",
+    "verdict": "Workable, but the flags sit below a large header. The new hero header puts the risk summary at the top, and the near-threshold badges tell her where to look first."
+  },
+  "slowdowns": [
+    {
+      "rank": 1,
+      "title": "One long page that forgets him",
+      "problem": "All four sections are on one page, and nothing is kept until he presses Save at the very end.",
+      "why": "At 71, with a break for tea or a call, he is likely to stop half-way. Losing his answers means starting again, or giving up.",
+      "evidence": ["4.3 screens to scroll at 150% zoom", "29 Tab presses to reach Save", "Answers lost after a reload"],
+      "fix": "Comfortable mode: one short screen at a time with a progress bar (step 1 of 6), big Back/Next buttons, and answers kept on the tablet as he goes (“Draft restored” when he comes back).",
+      "after": ["6 short steps; longest 2.6 screens (was 4.3)", "Answers kept after a reload: yes", "Every keyboard stop shows focus"],
+      "before": "/simulation/before-1-top.webp",
+      "after_image": "/simulation/after-1-top.webp"
+    },
+    {
+      "rank": 2,
+      "title": "Text and buttons too small for his eyes and hands",
+      "problem": "Labels and answers are 14 px, errors 12 px, and most buttons and boxes are under the recommended 44 px.",
+      "why": "Reduced near vision and slower, less precise taps: small text is misread and small targets are missed. Errors that are tiny and far away are not noticed.",
+      "evidence": ["14 px text, 12 px errors", "46 of 49 targets under 44 px (smallest 20 px)", "Error 348 px away from the Save button"],
+      "fix": "18 px text and 20 px questions; every button and box at least 48 px tall; errors in plain words, 17 px, right under the question (“Please write your full name”).",
+      "after": ["18 px answers, 20 px questions", "0 targets under 44 px (smallest 48 px)", "Error 60 px under its question"],
+      "before": "/simulation/before-5-error.webp",
+      "after_image": "/simulation/after-5-error.webp"
+    },
+    {
+      "rank": 3,
+      "title": "Clinic words, and counting in his head",
+      "problem": "Questions use the clinic's words (“did not plan”, “protein foods”, “portions”) and ask for weekly counts typed into number boxes.",
+      "why": "Unfamiliar words make him hesitate or guess; working out “times per week” for four foods is mental arithmetic, and typing numbers on a tablet keyboard is slow.",
+      "evidence": ["7 clinic words, no helper text", "4 weekly counts to work out and type"],
+      "fix": "A plain-language line under every question (“Did you lose weight without trying to?”), − / + buttons with a picture for each food (“a guess is fine”), “Read aloud” on every question, and “Who is filling in this form?” so his daughter can help openly.",
+      "after": ["Helper text under every question; 0 clinic words left", "52 px − / + buttons, no typing needed", "Read aloud on every question"],
+      "before": "/simulation/before-3-protein.webp",
+      "after_image": "/simulation/after-3-protein.webp"
+    }
+  ],
+  "extra_fix": {
+    "title": "Day / Month / Year boxes for dates",
+    "text": "The walkthrough did not confirm a date-typing problem: Chromium accepted “14/03/1955”. We still replaced the date picker with three labelled boxes, because the picker differs by device (a wheel or calendar 71 years back on a tablet) and the native fields showed no keyboard focus. Typing 14031955 now fills the three boxes.",
+    "before": "/simulation/before-4-date.webp",
+    "after_image": "/simulation/after-4-date.webp"
+  },
+  "limits": [
+    "A script cannot feel confusion, fatigue or embarrassment; the quotes are illustrations.",
+    "Measured in desktop Chromium emulating a tablet; real tablets, screen readers and native pickers were not tested.",
+    "Nothing replaces watching a few real older patients (and their families) fill the form in."
+  ]
+}

@@ -1,2 +1,3 @@
-# Only for scripts/screenshots.py (headless browser check). Install with: npm run setup:browser
+# Only for the browser scripts (check, walkthrough, demo video). Install with: npm run setup:browser
 playwright==1.62.0
+pillow==12.2.0

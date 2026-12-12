@@ -3,7 +3,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 /** Label + control + hint + error, wired with aria-describedby. */
-export function Field({ id, label, hint, error, className, children, as = "div" }: {
+export function Field({ id, label, hint, error, className, children, as = "div", extra }: {
   id: string;
   label: string;
   hint?: string;
@@ -11,6 +11,7 @@ export function Field({ id, label, hint, error, className, children, as = "div" 
   className?: string;
   children: React.ReactElement;
   as?: "div" | "fieldset";
+  extra?: React.ReactNode; // e.g. a "Read aloud" button, shown next to the label
 }) {
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   const control = React.cloneElement(children, {
@@ -22,23 +23,33 @@ export function Field({ id, label, hint, error, className, children, as = "div" 
 
   const body = (
     <>
-      {hint && <p id={`${id}-hint`} className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && <p id={`${id}-hint`} className="field-hint text-xs text-muted-foreground">{hint}</p>}
       {control}
-      {error && <p id={`${id}-error`} role="alert" className="text-xs font-medium text-destructive">{error}</p>}
+      {error && (
+        <p id={`${id}-error`} role="alert" className="field-error flex items-start gap-1.5 text-xs font-medium text-destructive">
+          <span aria-hidden className="font-bold">!</span>{error}
+        </p>
+      )}
     </>
   );
 
   if (as === "fieldset") {
     return (
       <fieldset className={cn("flex min-w-0 flex-col gap-2", className)}>
-        <legend id={`${id}-legend`} className="mb-2 text-sm font-medium">{label}</legend>
+        <div className="mb-2 flex items-start justify-between gap-3">
+          <legend id={`${id}-legend`} className="field-label text-sm font-medium">{label}</legend>
+          {extra}
+        </div>
         {body}
       </fieldset>
     );
   }
   return (
     <div className={cn("flex min-w-0 flex-col gap-2", className)}>
-      <Label htmlFor={id}>{label}</Label>
+      <div className="flex items-start justify-between gap-3">
+        <Label htmlFor={id} className="field-label">{label}</Label>
+        {extra}
+      </div>
       {body}
     </div>
   );

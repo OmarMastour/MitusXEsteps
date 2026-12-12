@@ -21,6 +21,8 @@ def _not_future(v: Optional[date]) -> Optional[date]:
 
 
 class PatientSection(BaseModel):
+    # Not on the paper form: who filled it in (his daughter may help). Not a clinical question.
+    filled_in_by: Optional[Literal["patient", "family", "staff"]] = None
     full_name: Optional[str] = Field(None, max_length=120)
     date_of_birth: Optional[date] = None
     patient_file: Optional[str] = Field(None, max_length=40)

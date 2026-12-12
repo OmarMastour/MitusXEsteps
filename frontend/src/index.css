@@ -43,7 +43,8 @@
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
-  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
 }
 
 @layer base {
@@ -56,4 +57,44 @@
   }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   button:not(:disabled), [role="button"], [role="radio"], [role="checkbox"], summary { cursor: pointer; }
+}
+
+/* ---------- helpers ---------- */
+@utility shadow-soft {
+  box-shadow: 0 1px 2px rgb(20 33 43 / 0.04), 0 8px 24px -12px rgb(20 33 43 / 0.12);
+}
+@utility font-display {
+  font-family: var(--font-display);
+}
+.skeleton {
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, var(--muted) 25%, color-mix(in oklab, var(--muted) 60%, var(--card)) 50%, var(--muted) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* ---------- comfortable mode (intake, for older patients) ----------
+   Unlayered on purpose: beats Tailwind's layered utilities.
+   Base text 18 px, labels 20 px, errors 17 px, every control at least 52 px tall. */
+.comfortable { font-size: 1.125rem; line-height: 1.6; }
+.comfortable .field-label { font-size: 1.25rem; font-weight: 600; line-height: 1.35; }
+.comfortable .field-hint { font-size: 1.0625rem; }
+.comfortable .field-error { font-size: 1.0625rem; }
+.comfortable .date-part-label { font-size: 1rem; }
+.comfortable input:not([type="checkbox"]):not([readonly]),
+.comfortable textarea { min-height: 3.25rem; font-size: 1.125rem; }
+.comfortable input[readonly] { min-height: 3.25rem; font-size: 1.125rem; }
+.comfortable [role="radio"] { min-height: 3.25rem; font-size: 1.125rem; padding-inline: 1.25rem; }
+.comfortable .stepper-btn { width: 3.25rem; height: 3.25rem; }
+.comfortable .stepper-btn svg { width: 1.375rem; height: 1.375rem; }
+.comfortable .stepper-input { width: 5rem; }
+.comfortable .stepper-icon { width: 1.75rem; height: 1.75rem; }
+.comfortable button { min-height: 3rem; }
+.comfortable [data-slot="lg"], .comfortable button[type="submit"] { min-height: 3.25rem; font-size: 1.125rem; }
+@utility hero-surface {
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in oklab, var(--primary) 9%, transparent) 0%, transparent 55%),
+    linear-gradient(180deg, var(--card), color-mix(in oklab, var(--card) 92%, var(--muted)));
 }

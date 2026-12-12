@@ -4,6 +4,7 @@ export type YesNo = boolean | null;
 
 export interface IntakeForm {
   patient: {
+    filled_in_by: "patient" | "family" | "staff" | null;
     full_name: string | null;
     date_of_birth: string | null; // ISO date
     patient_file: string | null;
