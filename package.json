@@ -1,7 +1,7 @@
 {
   "name": "mitusxesteps",
   "private": true,
-  "description": "Nutrition intake form + clinician view (hiring exercise, fictional data)",
+  "description": "Mitus AI×eSteps Health: nutrition intake form + clinician view (exercise, fictional data)",
   "scripts": {
     "setup": "npm ci && node scripts/py.mjs setup && npm --prefix frontend ci",
     "dev": "concurrently -n api,web -c cyan,magenta \"node scripts/py.mjs api\" \"npm --prefix frontend run dev\"",
