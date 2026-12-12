@@ -86,6 +86,8 @@ class IntakeForm(BaseModel):
 
 class DietitianSection(BaseModel):
     notes: Optional[str] = Field(None, max_length=4000)
+    # Written FOR the patient, in plain words; printed on the handout (the clinical notes are not).
+    patient_next_steps: Optional[str] = Field(None, max_length=2000)
     dietitian_name: Optional[str] = Field(None, max_length=120)
     signed_off: bool = False
     signed_off_at: Optional[datetime] = None

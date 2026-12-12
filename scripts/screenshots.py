@@ -109,7 +109,23 @@ def run_checks(base: str) -> list[str]:
                 card.get_by_label("Dietitian").fill("Test Dietitian")
                 card.get_by_role("button", name="Accept").click()
                 card.get_by_text("Accepted by Test Dietitian", exact=True).wait_for()
+                page.locator("[data-toast]").first.wait_for()  # confirmation toast
                 print("Decision flow OK.")
+
+                # Handout: locked until sign-off, then built from section 5 + the accepted flag (R3).
+                page.get_by_label("Next steps for the patient").fill("Walk for 10 minutes after lunch.")
+                page.get_by_label("Dietitian name").fill("Test Dietitian")
+                page.get_by_label("Sign off as Test Dietitian").check()
+                page.get_by_role("button", name="Save and sign").click()
+                page.get_by_text("Signed off by Test Dietitian").wait_for()
+                page.get_by_role("link", name="Patient handout").click()
+                page.get_by_role("heading", name="Your plan after today's visit").wait_for()
+                assert page.get_by_role("heading", name="Staying active").count() == 1
+                assert page.get_by_text("Walk for 10 minutes after lunch.").count() == 1
+                assert page.get_by_text("Your weight").count() == 0, "R1 was not accepted"
+                page.emulate_media(media="print")
+                page.screenshot(path=OUT / "handout-print.png", full_page=True)
+                print("Handout OK.")
             ctx.close()
         browser.close()
     return problems

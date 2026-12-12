@@ -7,6 +7,9 @@ import { useApi } from "@/lib/useApi";
 import { PatientHeader } from "@/components/PatientHeader";
 import { FlagCard } from "@/components/FlagCard";
 import { useToast } from "@/components/Toaster";
+import { Margins, NearBadge } from "@/components/Margins";
+import { RecoveryCard } from "@/components/RecoveryCard";
+import { ProteinCard } from "@/components/ProteinCard";
 import type { RuleResult } from "@/types";
 
 // Charts (Recharts) load in their own chunk, after the flags are on screen.
@@ -102,11 +105,15 @@ export default function ClinicianView() {
               </motion.div>
             ))}
             {quiet.length > 0 && (
-              <ul className="flex flex-col gap-1 rounded-xl border bg-card px-5 py-3 text-sm">
+              <ul className="flex flex-col gap-3 rounded-xl border bg-card px-5 py-4 text-sm">
                 {quiet.map((r) => (
-                  <li key={r.id} className="flex items-center gap-2">
-                    <CheckCircle2 className="size-4 text-primary" aria-hidden />
-                    <span><span className="font-medium">{r.rule_id} · {r.title}</span>: checked, not raised</span>
+                  <li key={r.id} className="flex flex-col gap-1.5">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <CheckCircle2 className="size-4 text-primary" aria-hidden />
+                      <span><span className="font-medium">{r.rule_id} · {r.title}</span>: checked, not raised</span>
+                      {r.near_threshold && <NearBadge />}
+                    </span>
+                    {r.near_threshold && <div className="pl-6"><Margins margins={r.margins.filter((m) => m.near)} /></div>}
                   </li>
                 ))}
               </ul>
@@ -126,6 +133,7 @@ export default function ClinicianView() {
             <Suspense fallback={<div className="flex flex-col gap-4" aria-hidden><div className="skeleton h-20 w-full" /><div className="skeleton h-56 w-full" /><div className="skeleton h-52 w-full" /></div>}>
               <InsoleChart data={insole.data} visitDate={form.data.form.patient.visit_date} />
             </Suspense>
+            {insole.data.recovery && insole.data.recovery.status !== "no_fall" && <RecoveryCard trend={insole.data.recovery} />}
           </section>
         </div>
 
@@ -134,6 +142,7 @@ export default function ClinicianView() {
             form.setData(r);
             toast({ title: r.dietitian.signed_off ? "Section 5 saved and signed off" : "Section 5 saved" });
           }} />
+          <ProteinCard patientId={patientId} />
           <FormAnswers rec={form.data} />
           <DnaReportCard patientId={patientId} />
           <p className="flex items-start gap-2 px-1 text-xs text-muted-foreground">

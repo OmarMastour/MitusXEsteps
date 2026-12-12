@@ -127,3 +127,77 @@ def daily_series(df: pd.DataFrame) -> list[dict]:
             "event": r.event or None,
         })
     return out
+
+
+# ---------- recovery trend since the last fall (display only, never used by the rules) ----------
+
+TREND = {
+    "min_weeks": 3,             # need at least 3 weekly medians for a slope
+    "min_days_per_week": 3,     # a week counts if it has >= 3 valid days
+    "steps_pct_per_week": 2.0,  # |slope| below 2% of baseline steps per week = "stalled"
+    "gait_m_s_per_week": 0.005, # |slope| below 0.005 m/s per week = "stalled"
+    "max_eta_weeks": 52,
+}
+
+
+def recovery_trend(df: pd.DataFrame, summary: dict, as_of: Optional[date]) -> dict:
+    """Weekly medians since the most recent fall in the insole log, a straight-line slope for steps and
+    gait, a status (recovering / stalled / declining) and an indicative date back to baseline."""
+    as_of = as_of or (df["date"].max().date() if len(df) else None)
+    falls = sorted(e["date"] for e in summary.get("events", [])
+                   if "fall" in e["event"].lower() and as_of and e["date"] <= as_of.isoformat())
+    if not falls:
+        return {"status": "no_fall", "used_in_rules": False}
+    fall = date.fromisoformat(falls[-1])
+    base = summary["baseline"]
+    base_ok = base["end"] is not None and base["end"] < fall.isoformat()
+    after = df[(df["date"] > pd.Timestamp(fall)) & (df["date"] <= pd.Timestamp(as_of)) & df["valid"]].copy()
+    after["week"] = (after["date"] - pd.Timestamp(fall)).dt.days.sub(1) // 7
+    weeks = []
+    for w, g in after.groupby("week"):
+        if len(g) >= TREND["min_days_per_week"]:
+            start = fall + timedelta(days=int(w) * 7 + 1)
+            weeks.append({"week": int(w) + 1, "start": start.isoformat(), "end": (start + timedelta(days=6)).isoformat(),
+                          "valid_days": int(len(g)), "median_steps": _median(g["steps"]),
+                          "median_gait_m_s": _median(g["gait_speed_m_s"])})
+    out: dict = {"fall_date": fall.isoformat(), "weeks": weeks, "used_in_rules": False,
+                 "baseline_steps": base["median_steps"] if base_ok else None,
+                 "baseline_gait_m_s": base["median_gait_m_s"] if base_ok else None}
+    if len(weeks) < TREND["min_weeks"]:
+        return {**out, "status": "not_enough_data",
+                "caveat": f"Only {len(weeks)} week(s) with ≥{TREND['min_days_per_week']} valid days since the fall "
+                          f"on {fall.isoformat()}; at least {TREND['min_weeks']} are needed for a trend."}
+
+    import numpy as np  # pandas dependency, already installed
+    x = np.array([w["week"] for w in weeks], dtype=float)
+    steps_slope = float(np.polyfit(x, [w["median_steps"] for w in weeks], 1)[0])
+    gait_slope = float(np.polyfit(x, [w["median_gait_m_s"] for w in weeks], 1)[0])
+    ref = base["median_steps"] if base_ok else float(np.median([w["median_steps"] for w in weeks]))
+    steps_pct = steps_slope / ref * 100
+    up = steps_pct >= TREND["steps_pct_per_week"] or gait_slope >= TREND["gait_m_s_per_week"]
+    down = steps_pct <= -TREND["steps_pct_per_week"] or gait_slope <= -TREND["gait_m_s_per_week"]
+    status = "declining" if down else "recovering" if up else "stalled"
+
+    def eta(current: float, target: Optional[float], slope: float) -> Optional[dict]:
+        if target is None or status != "recovering":
+            return None
+        if current >= target:
+            return {"weeks": 0, "date": weeks[-1]["end"], "reached": True}
+        if slope <= 0:
+            return None
+        n = (target - current) / slope
+        if n > TREND["max_eta_weeks"]:
+            return {"weeks": None, "date": None, "reached": False, "beyond_a_year": True}
+        return {"weeks": round(n, 1), "reached": False,
+                "date": (date.fromisoformat(weeks[-1]["end"]) + timedelta(days=round(n * 7))).isoformat()}
+
+    last = weeks[-1]
+    return {
+        **out, "status": status,
+        "steps_slope_per_week": round(steps_slope, 1), "steps_slope_pct_per_week": round(steps_pct, 1),
+        "gait_slope_m_s_per_week": round(gait_slope, 4),
+        "eta_steps": eta(last["median_steps"], out["baseline_steps"], steps_slope),
+        "eta_gait": eta(last["median_gait_m_s"], out["baseline_gait_m_s"], gait_slope),
+        "caveat": f"Straight line through {len(weeks)} weekly medians since the fall on {fall.isoformat()}. "
+                  "Indicative only: recovery is rarely a straight line. Not used by any rule or flag.",
+    }

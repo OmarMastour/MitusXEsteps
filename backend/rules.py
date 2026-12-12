@@ -44,6 +44,17 @@ THRESHOLDS: dict[str, Any] = {
     "min_valid_days_in_window": 4,
     # GLIM / MNA look back 6 months for weight loss and falls
     "fall_lookback_days": 183,
+    # "Near threshold" = a value within this distance of a cut-off, on either side. DISPLAY ONLY:
+    # it never fires, blocks or changes a flag. Chosen as roughly 1/5 to 1/3 of each cut-off, so
+    # that ordinary week-to-week noise (or a 1 kg scale difference) could tip the result.
+    "near": {
+        "weight_loss_pct": 1.0,      # percentage points (5% cut-off: 4.0-6.0% is "near")
+        "steps_drop_pct": 5.0,       # percentage points (-30% cut-off: -25% to -35%)
+        "gait_drop_m_s": 0.03,       # m/s (-0.10 cut-off: -0.07 to -0.13)
+        "gait_speed_m_s": 0.05,      # m/s (0.8 cut-off: 0.75-0.85)
+        "protein_servings": 1,       # servings/week (7 cut-off: 6-8)
+        "intake_criteria": 1,        # one criterion away from the 2 needed
+    },
 }
 
 RULE_TITLES = {
@@ -266,6 +277,68 @@ def r3_mobility(form: IntakeForm, insole: Optional[dict]) -> Optional[Flag]:
     if fell:
         reason += " Level raised: fall in the last 6 months."
     return Flag("R3", "strong" if fell else "review", reason, evidence, "insole + form" if fell else "insole")
+
+
+# ---------- near-threshold margins (display only) ----------
+
+def _margin(rule_id: str, key: str, label: str, value: Optional[float], threshold: float, unit: str,
+            met_if: str, near: float, digits: int) -> Optional[dict]:
+    """met_if says which side of the threshold meets the criterion: le, lt, ge or gt."""
+    if value is None:
+        return None
+    met = {"le": value <= threshold, "lt": value < threshold, "ge": value >= threshold, "gt": value > threshold}[met_if]
+    dist = round(abs(value - threshold), digits)
+    signed = unit in ("%", "m/s change")
+    suffix = {"%": "%", "m/s change": " m/s", "m/s": " m/s", "servings/week": " servings/week", "criteria": " of 4"}[unit]
+    dist_unit = {"%": " pts", "m/s change": " m/s", "m/s": " m/s", "servings/week": "", "criteria": ""}[unit]
+
+    def num(x: float, d: int) -> str:
+        return (f"{x:+.{d}f}" if signed else _n(x) if d else f"{x:.0f}").replace("-", "−")
+
+    thr = f"{threshold:+.2f}".replace("-", "−") if unit == "m/s change" else f"{threshold:.2f}" if unit == "m/s" \
+        else num(threshold, 0)
+    text = (f"{label} {num(value, digits)}{suffix} (threshold {thr}{suffix if unit != 'criteria' else ''}, "
+            + (f"margin {dist:.{digits}f}{dist_unit})" if met else f"{dist:.{digits}f}{dist_unit} short)"))
+    return {"rule_id": rule_id, "key": key, "label": label, "value": value, "threshold": threshold, "unit": unit,
+            "met": met, "distance": dist, "near": dist <= near + 1e-9, "text": text}
+
+
+def margins(form: IntakeForm, insole: Optional[dict]) -> dict[str, list[dict]]:
+    """How far each criterion is from its cut-off, fired or not. Never feeds a flag."""
+    t, nr = THRESHOLDS, THRESHOLDS["near"]
+    out: dict[str, list[dict]] = {"R1": [], "R2": [], "R3": []}
+    now, before = form.body.weight_kg, form.body.weight_6m_ago_kg
+    if now is not None and before:
+        change = round((now - before) / before * 100, 1)
+        out["R1"].append(_margin("R1", "weight_change_pct", "weight change", change, -t["weight_loss_pct_review"],
+                                 "%", "lt", nr["weight_loss_pct"], 1))
+    protein, _ = _protein_total(form)
+    if protein is not None:
+        out["R2"].append(_margin("R2", "protein", "protein", protein, t["min_protein_servings_per_week"],
+                                 "servings/week", "lt", nr["protein_servings"], 0))
+    r2 = r2_low_intake(form)
+    n_true = r2.evidence["criteria_met"] if r2 and r2.evidence else sum(
+        v is True for v in (
+            None if form.eating.meals_per_day is None else form.eating.meals_per_day <= t["max_meals_per_day_low"],
+            None if form.eating.appetite is None else form.eating.appetite == "less",
+            None if protein is None else protein < t["min_protein_servings_per_week"],
+            form.eating.chewing_problems))
+    out["R2"].append(_margin("R2", "intake_criteria", "intake criteria met", n_true, t["min_intake_criteria"],
+                             "criteria", "ge", nr["intake_criteria"], 0))
+    if insole and insole.get("valid_days"):
+        base, win = insole["baseline"], insole["window"]
+        if win["valid_days"] >= t["min_valid_days_in_window"]:
+            ok = base["valid_days"] >= t["baseline_valid_days"] and base["end"] is not None and base["end"] < win["start"]
+            if ok:
+                out["R3"].append(_margin("R3", "gait_drop", "gait speed change",
+                                         round(win["median_gait_m_s"] - base["median_gait_m_s"], 3), -t["gait_drop_m_s"],
+                                         "m/s change", "le", nr["gait_drop_m_s"], 3))
+                out["R3"].append(_margin("R3", "steps_drop", "steps",
+                                         round((win["median_steps"] - base["median_steps"]) / base["median_steps"] * 100, 1),
+                                         -t["steps_drop_pct"], "%", "le", nr["steps_drop_pct"], 1))
+            out["R3"].append(_margin("R3", "gait_speed", "gait speed", win["median_gait_m_s"], t["gait_speed_m_s"],
+                                     "m/s", "le", nr["gait_speed_m_s"], 3))
+    return {k: [m for m in v if m] for k, v in out.items()}
 
 
 def evaluate_all(form: IntakeForm, insole: Optional[dict]) -> dict[str, Optional[Flag]]:

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
-import { Save, Signature } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Printer, Save, Signature } from "lucide-react";
 import { api } from "@/api";
 import type { DietitianSection, FormRecord } from "@/types";
 import { fmtDateTime } from "@/lib/utils";
@@ -26,7 +27,9 @@ export function DietitianPanel({ rec, onSaved }: { rec: FormRecord; onSaved: (r:
       return;
     }
     try {
-      const r = await api.saveDietitian(rec.patient_id, { ...v, notes: v.notes || null, dietitian_name: v.dietitian_name || null });
+      const r = await api.saveDietitian(rec.patient_id, {
+        ...v, notes: v.notes || null, patient_next_steps: v.patient_next_steps || null, dietitian_name: v.dietitian_name || null,
+      });
       onSaved(r);
       setMsg({ ok: true, text: "Saved." });
     } catch (e) {
@@ -42,6 +45,11 @@ export function DietitianPanel({ rec, onSaved }: { rec: FormRecord; onSaved: (r:
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="diet-notes">Notes</Label>
           <Textarea id="diet-notes" rows={5} {...register("notes")} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="diet-next">Next steps for the patient</Label>
+          <p id="diet-next-hint" className="text-xs text-muted-foreground">Plain words, written to the patient. Printed on the handout; the notes above are not.</p>
+          <Textarea id="diet-next" rows={3} aria-describedby="diet-next-hint" {...register("patient_next_steps")} />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="diet-name">Dietitian name</Label>
@@ -62,6 +70,9 @@ export function DietitianPanel({ rec, onSaved }: { rec: FormRecord; onSaved: (r:
         )}
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={isSubmitting || !isDirty}><Save aria-hidden />{signed && !rec.dietitian.signed_off ? "Save and sign" : "Save"}</Button>
+          <Link to={`/handout/${rec.patient_id}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline">
+            <Printer className="size-4" aria-hidden />Patient handout
+          </Link>
           {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? "text-sm text-muted-foreground" : "text-sm font-medium text-destructive"}>{msg.text}</p>}
         </div>
       </form>

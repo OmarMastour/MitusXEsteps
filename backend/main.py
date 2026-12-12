@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 import db
 import insole
+import nutrition
 import personas
 import rules
 from models import DecisionIn, DietitianSection, DnaConsentUpdate, FormRecord, FormUpdate, IntakeForm, PatientCreate
@@ -80,7 +81,9 @@ def _flag_id(pid: str, rule_id: str, form: IntakeForm) -> str:
 def _evaluate(pid: str) -> list[dict]:
     patient = _require_patient(pid)
     form, _, _ = _load_form(pid)
-    results = rules.evaluate_all(form, _insole_summary(patient, form))
+    summary = _insole_summary(patient, form)
+    results = rules.evaluate_all(form, summary)
+    margins = rules.margins(form, summary)  # display only: how close each criterion is to its cut-off
     decisions = db.decisions_for_patient(pid)
     out = []
     for rule_id, flag in results.items():
@@ -91,6 +94,8 @@ def _evaluate(pid: str) -> list[dict]:
             "title": rules.RULE_TITLES[rule_id],
             "status": "not_fired" if flag is None else ("insufficient_data" if flag.level == "insufficient_data" else "fired"),
             "flag": asdict(flag) if flag else None,
+            "margins": margins.get(rule_id, []),
+            "near_threshold": any(m["near"] for m in margins.get(rule_id, [])),
             "decisions": [d for d in decisions if d["flag_id"] == fid],
         })
     return out
@@ -231,7 +236,9 @@ def get_insole(pid: str):
     thresholds["gait_personal_line_m_s"] = (
         round(base_gait - rules.THRESHOLDS["gait_drop_m_s"], 3) if base_gait is not None else None
     )
-    return {"series": insole.daily_series(df), "summary": summary, "thresholds": thresholds}
+    return {"series": insole.daily_series(df), "summary": summary, "thresholds": thresholds,
+            # Display only; recovery_trend is never passed to the rules.
+            "recovery": insole.recovery_trend(df, summary, form.patient.visit_date)}
 
 
 # ---------- flags ----------
@@ -251,6 +258,55 @@ def decide(flag_id: str, body: DecisionIn):
     if current is None or current["flag"] is None:
         raise HTTPException(409, "This flag is not active any more; reload the page")
     return db.add_decision(flag_id, pid, rule_id, body.action, body.note, body.dietitian_name, current["flag"])
+
+
+# ---------- protein gap & patient handout ----------
+
+@app.get("/patients/{pid}/protein")
+def get_protein(pid: str):
+    """Rough protein estimate vs ESPEN target. Reads the form only (never the DNA report)."""
+    _require_patient(pid)
+    form, _, _ = _load_form(pid)
+    return nutrition.protein_gap(form)
+
+
+# Fixed plain-language text per accepted flag (written by people, not generated).
+HANDOUT_TOPICS = {
+    "R1": ("Your weight",
+           "You have lost some weight without trying. We will keep an eye on it together. If you can, weigh "
+           "yourself once a week at the same time of day and bring the numbers to your next visit."),
+    "R2": ("Eating enough",
+           "Small meals and snacks through the day are easier than big meals. Try to have some protein at every "
+           "meal: eggs, yogurt, cheese, fish, beans or lentils, or meat."),
+    "R3": ("Staying active",
+           "You are walking less than before. A short, safe walk every day helps keep your legs strong. "
+           "Take your time and use support when you need it."),
+}
+
+
+@app.get("/patients/{pid}/handout")
+def get_handout(pid: str):
+    """Plain-language handout built ONLY from a signed-off section 5 and the flags the dietitian accepted."""
+    _require_patient(pid)
+    form, diet, _ = _load_form(pid)
+    base = {"patient_name": form.patient.full_name, "visit_date": form.patient.visit_date}
+    if not diet.signed_off:
+        return {**base, "available": False,
+                "reason": "The handout is available once the dietitian has signed off section 5."}
+    accepted = []
+    for f in _evaluate(pid):
+        latest = f["decisions"][0] if f["decisions"] else None
+        if f["flag"] and latest and latest["action"] == "accept" and f["rule_id"] in HANDOUT_TOPICS:
+            title, text = HANDOUT_TOPICS[f["rule_id"]]
+            accepted.append({"rule_id": f["rule_id"], "title": title, "text": text})
+    return {
+        **base, "available": True,
+        "dietitian_name": diet.dietitian_name,
+        "signed_off_at": diet.signed_off_at,
+        "next_steps": diet.patient_next_steps,
+        "topics": accepted,
+        "sources": ["Section 5, signed off"] + ([f"Accepted: {', '.join(t['rule_id'] for t in accepted)}"] if accepted else []),
+    }
 
 
 # ---------- DNA report (stored, never used) ----------

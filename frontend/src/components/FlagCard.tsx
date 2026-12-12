@@ -8,6 +8,7 @@ import { api } from "@/api";
 import type { RuleResult } from "@/types";
 import { cn, fmtDateTime } from "@/lib/utils";
 import { LEVEL } from "@/lib/levels";
+import { Margins, NearBadge } from "@/components/Margins";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -120,6 +121,7 @@ export function FlagCard({ result, defaultName, onDecided }: {
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={lv.badge} data-level={flag.level}><Icon aria-hidden />{lv.label}</Badge>
               <Badge variant="outline"><SourceIcon aria-hidden />Source: {flag.source}</Badge>
+              {result.near_threshold && <NearBadge />}
             </div>
             <h3 id={`${idp}-title`} className="mt-2 text-base font-semibold">
               <span className="text-muted-foreground">{result.rule_id} · </span>{result.title}
@@ -141,6 +143,12 @@ export function FlagCard({ result, defaultName, onDecided }: {
         </header>
 
         <p className="text-[0.95rem] leading-relaxed">{flag.reason}</p>
+        {result.margins.length > 0 && (
+          <div className="rounded-lg bg-muted/60 px-4 py-3">
+            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">How close to each threshold</p>
+            <Margins margins={result.margins} />
+          </div>
+        )}
 
         <div>
           <button

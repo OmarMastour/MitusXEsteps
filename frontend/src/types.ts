@@ -40,6 +40,7 @@ export interface IntakeForm {
 
 export interface DietitianSection {
   notes: string | null;
+  patient_next_steps?: string | null;
   dietitian_name: string | null;
   signed_off: boolean;
   signed_off_at: string | null;
@@ -85,7 +86,68 @@ export interface RuleResult {
   title: string;
   status: "fired" | "insufficient_data" | "not_fired";
   flag: Flag | null;
+  /** Display only: distance of each criterion from its cut-off. Never changes the flag. */
+  margins: Margin[];
+  near_threshold: boolean;
   decisions: Decision[];
+}
+
+export interface Margin {
+  rule_id: string;
+  key: string;
+  label: string;
+  value: number;
+  threshold: number;
+  unit: string;
+  met: boolean;
+  distance: number;
+  near: boolean;
+  text: string;
+}
+
+export interface RecoveryTrend {
+  status: "recovering" | "stalled" | "declining" | "not_enough_data" | "no_fall";
+  fall_date?: string;
+  weeks?: { week: number; start: string; end: string; valid_days: number; median_steps: number; median_gait_m_s: number }[];
+  baseline_steps?: number | null;
+  baseline_gait_m_s?: number | null;
+  steps_slope_per_week?: number;
+  steps_slope_pct_per_week?: number;
+  gait_slope_m_s_per_week?: number;
+  eta_steps?: { weeks: number | null; date: string | null; reached: boolean; beyond_a_year?: boolean } | null;
+  eta_gait?: { weeks: number | null; date: string | null; reached: boolean; beyond_a_year?: boolean } | null;
+  caveat?: string;
+  used_in_rules: false;
+}
+
+export interface ProteinGap {
+  available: boolean;
+  reason?: string;
+  label: string;
+  uses_dna: false;
+  weight_kg?: number;
+  target_g_per_kg?: [number, number];
+  target_g_per_day?: [number, number];
+  estimate_g_per_day?: number;
+  gap_g_per_day?: [number, number];
+  breakdown?: { source: string; servings: string; g_per_day: number; assumption: string }[];
+  missing?: string[];
+  texture?: string | null;
+  options?: { food: string; protein_g: number }[];
+  source?: string;
+  caveat?: string;
+}
+
+export interface Handout {
+  available: boolean;
+  reason?: string;
+  patient_name: string | null;
+  visit_date: string | null;
+  dietitian_name?: string | null;
+  signed_off_at?: string | null;
+  next_steps?: string | null;
+  topics?: { rule_id: string; title: string; text: string }[];
+  sources?: string[];
 }
 
 export interface InsoleDay {
@@ -127,6 +189,7 @@ export interface InsoleSummary {
 export interface InsoleResponse {
   series: InsoleDay[];
   summary: InsoleSummary | null;
+  recovery?: RecoveryTrend;
   thresholds?: {
     gait_speed_m_s: number;
     gait_drop_m_s: number;

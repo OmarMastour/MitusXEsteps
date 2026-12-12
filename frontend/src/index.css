@@ -163,3 +163,13 @@
 /* Theme switch: no transition flash on load; smooth only when the user toggles. */
 .theme-transition, .theme-transition * { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease !important; }
 @media (prefers-reduced-motion: reduce) { .theme-transition, .theme-transition * { transition: none !important; } }
+
+/* Printing the patient handout: black on white, no app chrome, comfortable size. */
+@media print {
+  @page { margin: 18mm; }
+  :root, .dark { --background: #fff; --card: #fff; --foreground: #000; --muted-foreground: #333; --border: #999; --primary: #0b5f7a; }
+  body { background: #fff !important; }
+  main { padding: 0 !important; max-width: none !important; }
+  .handout { border: none !important; box-shadow: none !important; padding: 0 !important; max-width: none !important; font-size: 13pt; }
+  .break-inside-avoid { break-inside: avoid; }
+}

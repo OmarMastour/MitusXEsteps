@@ -1,5 +1,5 @@
 // Typed fetch client. The UI only displays what these endpoints return.
-import type { DietitianSection, DnaReport, FormRecord, InsoleResponse, IntakeForm, Profile, RosterEntry, RuleResult, Decision } from "./types";
+import type { DietitianSection, DnaReport, FormRecord, Handout, InsoleResponse, IntakeForm, Profile, ProteinGap, RosterEntry, RuleResult, Decision } from "./types";
 
 const BASE = import.meta.env.VITE_API_URL ?? "/api";
 
@@ -31,6 +31,8 @@ const enc = encodeURIComponent;
 export const api = {
   getRoster: () => request<RosterEntry[]>("/roster"),
   getProfile: (pid: string) => request<Profile>(`/patients/${enc(pid)}/profile`),
+  getProtein: (pid: string) => request<ProteinGap>(`/patients/${enc(pid)}/protein`),
+  getHandout: (pid: string) => request<Handout>(`/patients/${enc(pid)}/handout`),
   getForm: (pid: string) => request<FormRecord>(`/patients/${enc(pid)}/form`),
   saveForm: (pid: string, form: IntakeForm) =>
     request<FormRecord>(`/patients/${enc(pid)}/form`, { method: "PUT", body: JSON.stringify({ form }) }),

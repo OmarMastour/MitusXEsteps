@@ -10,6 +10,7 @@ const Roster = lazy(() => import("@/pages/Roster"));
 const IntakeForm = lazy(() => import("@/pages/IntakeForm"));
 const ClinicianView = lazy(() => import("@/pages/ClinicianView"));
 const SimulationHedi = lazy(() => import("@/pages/SimulationHedi"));
+const Handout = lazy(() => import("@/pages/Handout"));
 
 function Layout() {
   const { pathname } = useLocation();
@@ -20,7 +21,7 @@ function Layout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-2 focus:shadow">
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 border-b bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/80">
+      <header className="print:hidden sticky top-0 z-30 border-b bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/80">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5">
             <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground" aria-hidden>Z</span>
@@ -44,7 +45,7 @@ function Layout() {
           </motion.div>
         </Suspense>
       </main>
-      <footer className="mx-auto max-w-7xl px-4 pb-8 text-xs text-muted-foreground sm:px-6">
+      <footer className="print:hidden mx-auto max-w-7xl px-4 pb-8 text-xs text-muted-foreground sm:px-6">
         Fictional data, made for a hiring exercise. Suggestions only, not a diagnosis.
       </footer>
     </>
@@ -62,6 +63,7 @@ export default function App() {
         <Route path="/intake" element={<IntakeForm />} />
         <Route path="/clinician/:patientId" element={<ClinicianView />} />
         <Route path="/simulation/hedi" element={<SimulationHedi />} />
+        <Route path="/handout/:patientId" element={<Handout />} />
         <Route path="*" element={<Navigate to="/patients" replace />} />
       </Route>
     </Routes>
