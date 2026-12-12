@@ -13,7 +13,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator, Optional
 
-DB_PATH = Path(os.environ.get("MITUS_DB", Path(__file__).parent / "data" / "app.db"))
+# On Vercel only /tmp is writable, so the demo database lives there (recreated on each cold start).
+_DEFAULT_DB = Path("/tmp/mitus/app.db") if os.environ.get("VERCEL") else Path(__file__).parent / "data" / "app.db"
+DB_PATH = Path(os.environ.get("MITUS_DB", _DEFAULT_DB))
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS patients (

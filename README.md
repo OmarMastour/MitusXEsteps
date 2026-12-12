@@ -1,5 +1,7 @@
 # Mitus AI×eSteps Health: nutrition intake + clinician view
 
+**New here? Read [START_HERE.md](START_HERE.md) first.**
+
 An exercise built on fictional data. It covers:
 - a digital version of the Zero Family Clinic outpatient nutrition form;
 - a one-screen clinician view with flag rules and smart-insole charts;
@@ -20,7 +22,7 @@ An exercise built on fictional data. It covers:
 | **Protein gap helper** (ESPEN 1.2–1.5 g/kg/day vs a rough count from the form) with soft, easy-to-chew options. | Turns R2 into a concrete starting point. Labelled *estimate – for the dietitian to adjust*; never uses the DNA report. |
 | **Printable patient handout**, only from the signed-off section 5 and the accepted flags, with fixed wording. | The patient leaves with plain next steps; nothing is generated and nothing unapproved is printed. |
 | **Visual upgrade**: patient hero with a rule summary ring (not a risk score), chart bands and richer tooltips, motion, toasts, skeletons; light by default with an optional **dark mode** that is remembered. | Faster to scan; AA contrast in both themes; every animation follows *prefers-reduced-motion*. |
-| **Checks**: 49 tests, axe-core on every page (light, dark, reduced motion), layout shift, image budget, a 90 s [demo video](docs/demo.webm). | See [Final checks](#final-checks). |
+| **Checks**: 52 tests, axe-core on every page (light, dark, reduced motion), layout shift, image budget, a 90 s [demo video](docs/demo.webm). | See [Final checks](#final-checks). |
 
 ## How to run
 
@@ -52,7 +54,7 @@ python -m venv .venv
 pip install -r requirements.txt   # pinned versions
 python seed.py
 uvicorn main:app --port 8000      # API docs at http://localhost:8000/docs
-pytest                            # 49 tests
+pytest                            # 52 tests
 
 cd ../frontend                    # in a second terminal
 npm ci
@@ -246,7 +248,7 @@ Run on branch `feature/final-polish` (Windows 11, Python 3.14 venv, Node 24).
 
 | Check | Result |
 |---|---|
-| `npm test` (pytest) | **49 passed**: the 32 earlier tests unchanged, plus 8 persona/roster and 9 insight tests |
+| `npm test` (pytest) | **52 passed**: the 32 earlier tests unchanged, plus 8 persona/roster, 9 insight and 3 deployment tests |
 | `tsc --noEmit`, `npm run build` | clean; Recharts lazy-loaded in its own chunk (≈ 119 kB gzip), loaded only by the clinician view |
 | `npm run check:browser` | roster order, profile drawer (Esc, focus return), every persona's flags, dark mode, comfortable mode, decision flow plus toast, handout; **no console errors, warnings or failed requests** |
 | `npm run check:a11y` | axe-core (WCAG 2.x A/AA) on 12 pages plus every comfortable step, light and dark, plus reduced motion: **0 serious/critical** |

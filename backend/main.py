@@ -1,6 +1,8 @@
 """FastAPI app. Thin layer: validation, DB calls, and calls into rules.py / insole.py."""
 from __future__ import annotations
 
+import os
+import shutil
 from dataclasses import asdict
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -17,8 +19,26 @@ import rules
 from models import DecisionIn, DietitianSection, DnaConsentUpdate, FormRecord, FormUpdate, IntakeForm, PatientCreate
 
 ROOT = Path(__file__).resolve().parent.parent
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+# On Vercel only backend/ is deployed and only /tmp is writable: data files are prepared there.
+DATA_ROOT = Path(os.environ.get("MITUS_DATA_ROOT", "/tmp/mitus")) if ON_VERCEL else ROOT
 
-app = FastAPI(title="MitusXEsteps nutrition API", version="1.0")
+
+class StripApiPrefix:
+    """Accept /api/... as well as /... (the Vite dev proxy strips /api; a hosting rewrite may not)."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            path = scope["path"]
+            if path == "/api" or path.startswith("/api/"):
+                scope = dict(scope, path=path[4:] or "/")
+        await self.app(scope, receive, send)
+
+
+app = FastAPI(title="Mitus AI×eSteps Health API", version="1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -26,8 +46,28 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.add_middleware(StripApiPrefix)
 
 db.init_db()
+
+
+def _prepare_vercel() -> None:
+    """First request on a fresh instance: copy Hédi's insole file, write the personas' CSVs, seed the demo DB."""
+    hedi = DATA_ROOT / "input" / "hedi_daily_steps.csv"
+    if not hedi.exists():
+        hedi.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(Path(__file__).parent / "deploy_data" / "hedi_daily_steps.csv", hedi)
+    synth = DATA_ROOT / "data" / "synthetic"
+    personas.SYNTHETIC_DIR = synth
+    if not all((DATA_ROOT / personas.csv_relpath(p["id"])).exists() for p in personas.PERSONAS):
+        personas.write_all(synth)
+    if db.get_patient("ZFC-0417") is None:
+        import seed
+        seed.seed()
+
+
+if ON_VERCEL:
+    _prepare_vercel()
 
 
 # ---------- helpers ----------
@@ -64,7 +104,7 @@ def computed_fields(form: IntakeForm) -> dict:
 def _insole_df(patient: dict):
     if not patient.get("insole_csv"):
         return None
-    path = ROOT / patient["insole_csv"]
+    path = DATA_ROOT / patient["insole_csv"]
     return insole.load_csv(path) if path.exists() else None
 
 
